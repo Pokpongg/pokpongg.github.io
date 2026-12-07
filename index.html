@@ -305,7 +305,7 @@ function init(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio unavailable');
   ctx=new AC();master=ctx.createGain();master.gain.value=0;
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=4;lim.attack.value=.008;lim.release.value=.22;master.connect(lim).connect(ctx.destination);
-  music=ctx.createGain();music.gain.value=1.40;music.connect(master);fire=ctx.createGain();fire.gain.value=1.30;fire.connect(master);
+  music=ctx.createGain();music.gain.value=1.40;music.connect(master);fire=ctx.createGain();fire.gain.value=1.14;fire.connect(master);
   reverbImpulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.1),ctx.sampleRate);
   for(let c=0;c<2;c++){const a=reverbImpulse.getChannelData(c);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3.2)}
   noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);const n=noise.getChannelData(0);
@@ -837,8 +837,8 @@ if(!document.hidden)speak();
   const cat=$('muffin-cat'),pose=$('cat-pose');
   if(!cat||!pose)return;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const resting=[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0];
-  const motions=[{"name":"stretch-yawn","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.75,0.1,0.65,-28,-9,-6,0.18,0,0,0,0,0,0,0,0,0],[1.35,0.5,0.4,-34,-4,-10,0.55,0.15,0,0,0,0,0,0,0,0],[2.05,0.95,0,-39,-1,-18,0.95,1,0,0,0,0,0,0,0,0],[2.55,1,0,-40,1,-17,1,0.94,0,0,0,0,0,0,0,0],[3.25,0.9,0.35,-38,2,-12,0.84,0,0,0,0,0,0,0,0,0],[4,0.35,0.6,-31,-5,-3,0.37,0,0,0,0,0,0,0,0,0],[5.15,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"sleepy-peek","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.7,0,0.65,-27,-8,6,0,0,0,0,0,0,0,0,0,0],[1.35,0,0.65,-28,-9,3,0,0,0,0,0,0,0,0,0,0],[1.65,0,0,-28,-9,3,0,0,0,0,0,0,0,0,0,0],[2.05,0,0.55,-26,-8,-5,0,0,0,0,0,0,0,0,0,0],[2.65,0,0,-26,-7,-5,0,0,0,0,0,0,0,0,0,0],[3.1,0,0.4,-27,-6,0,0,0,0,0,0,0,0,0,0,0],[4.15,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"wash-face","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.65,0,0.4,-27,-7,5,0,0,0,0,0,0,0,0,0,0],[1.2,0,0,-28,-5,-8,0,0,0.95,0,0,0,0,0,0,0],[1.7,0,0,-28,-4,-6,0,0,0.65,0,0,0,0,0,0,0],[2.2,0,0,-29,-6,-10,0,0,1,0,0,0,0,0,0,0],[2.7,0,0,-28,-4,-5,0,0,0.55,0,0,0,0,0,0,0],[3.15,0,0,-28,-6,-9,0,0,0.95,0,0,0,0,0,0,0],[3.7,0,0.3,-27,-4,0,0,0,0.2,0,0,0,0,0,0,0],[4.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"tail-twitch","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.55,0,0,-27,0,0,0,0,0,0.6,0,0,0,0,0,0],[1.05,0,0,-27,0,0,0,0,0,-0.65,0,0,0,0,0,0],[1.55,0,0,-27,-1,2,0,0,0,1,0,0,0,0,0,0],[2.05,0,0,-27,0,0,0,0,0,-0.65,0,0,0,0,0,0],[2.6,0,0,-27,0,0,0,0,0,0.4,0,0,0,0,0,0],[3.4,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"ear-twitch","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.45,0,0,-27,0,0,0,0,0,0,0.85,0,0,0,0,0],[0.75,0,0,-27,0,0,0,0,0,0,-0.55,0,0,0,0,0],[1.05,0,0,-27,0,0,0,0,0,0,1,0,0,0,0,0],[1.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[2,0,0,-27,0,0,0,0,0,0,-0.75,0,0,0,0,0],[2.4,0,0,-27,0,0,0,0,0,0,0.5,0,0,0,0,0],[3.3,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"knead-cushion","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.65,0,0,-27,-4,0,0,0,0,0,0,0.8,0,0,0,0],[1.1,0,0,-27,-4,0,0,0,0,0,0,-1,0,0,0,0],[1.6,0,0,-27,-4,0,0,0,0,0,0,1,0,0,0,0],[2.1,0,0,-27,-4,0,0,0,0,0,0,-1,0,0,0,0],[2.6,0,0,-27,-4,0,0,0,0,0,0,1,0,0,0,0],[3.1,0,0,-27,-3,0,0,0,0,0,0,-0.8,0,0,0,0],[4.1,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"roll-and-snuggle","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.75,0,0,-27,0,9,0.12,0,0,0,0,0,0.45,0,0,0],[1.5,0,0,-27,0,18,0.35,0,0,0,0,0,1,0,0,0],[2.5,0,0,-27,0,20,0.35,0,0,0,0,0,1,0,0,0],[3.3,0,0,-27,0,10,0.15,0,0,0,0,0,0.55,0,0,0],[4.6,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"lick-paw","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.65,0,0,-27,-5,0,0,0,0.7,0,0,0,0,0,0,0],[1.1,0,0,-27,-3,-7,0,0,0.8,0,0,0,0,1,0,0],[1.45,0,0,-27,-3,-7,0,0,0.8,0,0,0,0,0,0,0],[1.8,0,0,-27,-3,-7,0,0,0.8,0,0,0,0,1,0,0],[2.15,0,0,-27,-3,-7,0,0,0.8,0,0,0,0,0,0,0],[2.5,0,0,-27,-3,-7,0,0,0.8,0,0,0,0,1,0,0],[3.7,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"dream-kicks","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.6,0,0,-27,0,0,0,0,0,0.15,0,0,0,0,0.75,0],[1,0,0,-27,0,0,0,0,0,0,0,0,0,0,-0.7,0],[1.35,0,0,-27,0,0,0,0,0,0.25,0,0,0,0,1,0],[1.7,0,0,-27,0,0,0,0,0,0,0,0,0,0,-0.65,0],[2.15,0,0,-27,0,0,0,0,0,0,0,0,0,0,0.8,0],[2.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,-0.5,0],[3.4,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"sniff-the-air","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0],[0.7,0,0.45,-27,-9,6,0,0,0,0,0,0,0,0,0,0.3],[1.15,0,0.5,-27,-10,8,0,0,0,0,0,0,0,0,0,1],[1.5,0,0.4,-27,-8,5,0,0,0,0,0,0,0,0,0,0],[1.9,0,0.5,-27,-10,8,0,0,0,0,0,0,0,0,0,1],[2.25,0,0.35,-27,-8,5,0,0,0,0,0,0,0,0,0,0],[2.7,0,0.4,-27,-10,8,0,0,0,0,0,0,0,0,0,0.8],[3.8,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0]]}];
+  const resting=[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  const motions=[{"name":"sit-and-watch","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0.3,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.45,0,0,0,0,0],[1.65,0,0.68,-27,0,0,0.22,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],[2.5,0,0.5,-27,0,-10,0.22,0,0,0,0.5,0,0,0,0,0,1,0,0,0,0,0],[3.6,0,0.7,-27,0,12,0.28,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],[4.6,0,0.2,-27,0,0,0.2,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],[5.7,0,0.1,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.45,0,0,0,0,0],[6.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"stand-and-stretch","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.85,0,0.4,-27,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0.65,0,0,0,0],[1.65,0,0.6,-27,0,0,0.85,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],[2.5,0.95,0,-37,1,-14,1,0.65,0,0,0,0,0,0,0,0,0,0.4,0,0,0,0],[3.35,1,0,-39,2,-16,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[4.15,0.88,0,-37,1,-12,0.85,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[5.15,0,0.3,-27,0,0,0.4,0,0,0,0,0,0,0,0,0,0,0.55,0,0,0,0],[6.3,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"roll-on-side","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0,-27,0,8,0,0,0,0,0,0,0.35,0,0,0,0,0,0.4,0,0,0],[1.65,0,0,-27,0,0,0,0,0,0.25,0,0,1,0,0.35,0,0,0,1,0,0,0],[2.6,0,0,-27,0,0,0,0,0,-0.5,0,0,1,0,-0.35,0,0,0,1,0,0,0],[3.4,0,0,-27,0,0,0,0,0,0.4,0,0,1,0,0.2,0,0,0,1,0,0,0],[4.6,0,0,-27,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0],[5.5,0,0,-27,0,0,0,0,0,0,0,0,0.4,0,0,0,0,0,0.45,0,0,0],[6.3,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"sit-and-wash","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.85,0,0.25,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0,0,0,0,0],[1.65,0,0,-27,0,-14,0,0,0.8,0,0,0,0,0,0,0,1,0,0,0,0,0],[2.15,0,0,-27,0,-18,0,0,0.95,0,0,0,0,0,0,0,1,0,0,0,0,0],[2.7,0,0,-27,0,2,0,0,0.48,0,0,0,0,0,0,0,1,0,0,0,0,0],[3.2,0,0,-27,0,-15,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0],[3.7,0,0,-27,0,0,0,0,0.55,0,0,0,0,0,0,0,1,0,0,0,0,0],[4.25,0,0,-27,0,-16,0,0,0.95,0,0,0,0,0,0,0,1,0,0,0,0,0],[5.25,0,0.2,-27,0,0,0,0,0.15,0,0,0,0,0,0,0,0.65,0,0,0,0,0],[6.35,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"knead-the-cushion","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.75,0,0.2,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0.55,0,0,0,0],[1.5,0,0,-27,0,5,0,0,0,0,0,1,0,0,0,0,0,0.85,0,0,0,0],[2,0,0,-27,0,-5,0,0,0,0,0,-1,0,0,0,0,0,0.85,0,0,0,0],[2.5,0,0,-27,0,5,0,0,0,0,0,1,0,0,0,0,0,0.85,0,0,0,0],[3,0,0,-27,0,-5,0,0,0,0,0,-1,0,0,0,0,0,0.85,0,0,0,0],[3.5,0,0,-27,0,5,0,0,0,0,0,1,0,0,0,0,0,0.85,0,0,0,0],[4,0,0,-27,0,-5,0,0,0,0,0,-1,0,0,0,0,0,0.85,0,0,0,0],[4.6,0,0,-27,0,0,0,0,0,0,0,0.5,0,0,0,0,0,0.75,0,0,0,0],[5.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0.25,0,0,0,0],[6.2,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"loaf-and-peek","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0.35,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.55],[1.65,0,0.7,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[2.6,0,0.65,-27,0,-12,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],[3.5,0,0.4,-27,0,12,0,0,0,0,-0.6,0,0,0,0,0,0,0,0,0,0,1],[4.5,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[5.4,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.55],[6.2,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"stand-and-step","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0.3,-27,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0.65,0,0,0,0],[1.55,0,0.6,-27,0,0,0.8,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],[2.1,0,0.55,-27,0,0,0.85,0,0,0,0,0,0,0,0,0,0,1,0,-6,1,0],[2.65,0,0.55,-27,0,0,0.85,0,0,0,0,0,0,0,0,0,0,1,0,-10,-1,0],[3.2,0,0.55,-27,0,0,0.85,0,0,0,0,0,0,0,0,0,0,1,0,-5,1,0],[3.8,0,0.55,-27,0,0,0.85,0,0,0,0,0,0,0,0,0,0,1,0,5,-1,0],[4.4,0,0,-27,0,0,0.6,0,0,0,0,0,0,0,0,0,0,0.9,0,7,0,0],[5.25,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0.4,0,3,0,0],[6.2,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"sit-and-lick-paw","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0.3,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0,0,0,0,0],[1.6,0,0,-27,0,-10,0,0,0.8,0,0,0,0,0,0,0,1,0,0,0,0,0],[2,0,0,-27,0,-12,0,0,0.9,0,0,0,0,1,0,0,1,0,0,0,0,0],[2.4,0,0,-27,0,-12,0,0,0.9,0,0,0,0,0,0,0,1,0,0,0,0,0],[2.8,0,0,-27,0,-12,0,0,0.9,0,0,0,0,1,0,0,1,0,0,0,0,0],[3.2,0,0,-27,0,-12,0,0,0.9,0,0,0,0,0,0,0,1,0,0,0,0,0],[3.6,0,0,-27,0,-12,0,0,0.9,0,0,0,0,1,0,0,1,0,0,0,0,0],[4.4,0,0,-27,0,0,0,0,0.25,0,0,0,0,0,0,0,0.8,0,0,0,0,0],[5.3,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.4,0,0,0,0,0],[6.2,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"long-side-nap","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.85,0,0,-27,0,0,0,0,0,0.5,0,0,0.25,0,0,0,0,0,0.5,0,0,0],[1.65,0,0,-27,0,0,0,0,0,0,0,0,0.6,0,0.5,0,0,0,1,0,0,0],[2.25,0,0,-27,0,0,0,0,0,-0.5,0,0,0.6,0,-0.7,0,0,0,1,0,0,0],[2.8,0,0,-27,0,0,0,0,0,0.5,0,0,0.6,0,0.8,0,0,0,1,0,0,0],[3.5,0,0,-27,0,0,0,0,0,0,0,0,0.6,0,0,0,0,0,1,0,0,0],[4.6,0,0,-27,0,0,0,0,0,0,0,0,0.6,0,0,0,0,0,1,0,0,0],[5.5,0,0,-27,0,0,0,0,0,0,0,0,0.3,0,0,0,0,0,0.5,0,0,0],[6.4,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]},{"name":"wake-and-sniff","frames":[[0,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0.8,0,0.4,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.5],[1.65,0,0.6,-27,0,6,0,0,0,0,0,0,0,0,0,0.4,1,0,0,0,0,0],[2.2,0,0.65,-27,0,15,0,0,0,0,0.6,0,0,0,0,1,1,0,0,0,0,0],[2.7,0,0.5,-27,0,6,0,0,0,0,0,0,0,0,0,0.15,1,0,0,0,0,0],[3.2,0,0.65,-27,0,15,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0],[3.8,0,0.55,-27,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],[4.5,0,0.2,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.75,0,0,0,0,0],[5.3,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0.4,0,0,0,0,0],[6.2,0,0,-27,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]}];
   let timer=0,raf=0,active=false,order=[],lastMove=-1;
   function chooseMotion(){
     if(!order.length){
@@ -881,11 +881,23 @@ if(!document.hidden)speak();
   }
   function leg(id,points){setPath(id,'M# #Q# # # #L# #',points);}
   function draw(k,now,activity=0){
-    const [,z,w,hx,hy,angle,lift,yawn,groom,flick,ear,knead,roll,lick,kick,sniff]=k;
-    // Breathing uses the same torso transform in idle and every action.
+    const [,z,w,hx,hy,angle,lift,yawn,groom,flick,ear,knead,roll,lick,kick,sniff,sit,stand,sprawl,shift,step,loaf]=k;
     const breath=motion.matches?0:.019*(1-Math.cos(now/4200*Math.PI*2))*(1-.65*activity);
-    $('cat-torso').setAttribute('transform','translate(8 '+f(-7-9*z+3*roll-breath*11)+') rotate('+f(-17*z+12*roll)+') scale('+f(1+.10*z+.06*roll)+' '+f(1-.17*z-.12*roll+breath)+') translate(-8 7)');
-    $('cat-head').setAttribute('transform','translate('+f(hx)+' '+f(hy)+') rotate('+f(angle)+')');
+    // Each target describes torso center/rotation/scale, head location and angle.
+    let body=[8,-7-9*z, -17*z,1+.10*z,1-.17*z,hx,hy,angle];
+    body=interpolate(body,[15,-19,58,.88,.83,-5,-45,angle],sit);
+    body=interpolate(body,[4,-24,3,1.01,.69,-32,-32,angle],stand);
+    body=interpolate(body,[4,-2,-4,1.08,.70,-35,1,angle-24*roll],sprawl);
+    body=interpolate(body,[5,-12,16,.86,1.03,-20,-21,angle],loaf);
+    const [cx,cy,rot,sx,sy,headX,headY,headA]=body;
+    const rad=rot*Math.PI/180;
+    function anchor(x,y){
+      const dx=(x-8)*sx,dy=(y+7)*(sy+breath);
+      return [cx+dx*Math.cos(rad)-dy*Math.sin(rad),cy+dy*Math.cos(rad)+dx*Math.sin(rad)-breath*11];
+    }
+    pose.setAttribute('transform','translate('+f(shift)+' 0)');
+    $('cat-torso').setAttribute('transform','translate('+f(cx)+' '+f(cy-breath*11)+') rotate('+f(rot)+') scale('+f(sx)+' '+f(sy+breath)+') translate(-8 7)');
+    $('cat-head').setAttribute('transform','translate('+f(headX)+' '+f(headY)+') rotate('+f(headA)+')');
     $('cat-ear-left').setAttribute('transform','rotate('+f(-16*ear)+' -9 -12)');
     $('cat-ear-right').setAttribute('transform','rotate('+f(10*ear)+' 12 -11)');
     $('cat-whiskers').setAttribute('transform','translate(0 '+f(-1.8*sniff)+') scale('+f(1+.09*sniff)+' 1)');
@@ -897,33 +909,48 @@ if(!document.hidden)speak();
     setPath('cat-mouth','M# 6C# # # # # 6C# # # # # 6Z',[-width,-width*.65,upper,width*.65,upper,width,width*.65,lower,-width*.65,lower,-width]);
     setPath('cat-mouth-tongue','M# #Q0 # # #Q0 # # #Z',[-3.4*yawn,mix(7,10,yawn),mix(7,7.5,yawn),3.4*yawn,mix(7,10,yawn),mix(7,13,yawn),-3.4*yawn,mix(7,10,yawn)]);
     setPath('cat-lick-tongue','M# 6Q0 6 # 6L# #Q0 # # #Z',[-2*lick,2*lick,2*lick,6+4*lick,6+7*lick,-2*lick,6+4*lick]);
+
+    // Eyes share the same eyelid shape, never reveal a second set of eyes.
+    $('cat-eye-lids').setAttribute('opacity',1);
     const curled=[30,3,53+2*flick,-4-7*flick,43+3*flick,10-6*flick,34+3*flick,24-9*flick,-8+3*flick,13-3*flick];
     const raised=[34,-16,51,-23,48,-39,46,-51,57,-42];
-    const tail=interpolate(curled,raised,lift);
+    let tail=interpolate(curled,raised,lift);
+    const tailRoot=anchor(30,3);tail[0]=tailRoot[0];tail[1]=tailRoot[1];
+    tail=interpolate(tail,[tailRoot[0],tailRoot[1],42,8,44,13,37,21,10,16],sit*.75);
+    tail=interpolate(tail,[tailRoot[0],tailRoot[1],51,-17,51,-26,45,-44,53,-48],stand*.65);
+    tail=interpolate(tail,[tailRoot[0],tailRoot[1],54,-6,47,9,36,20,11,14],sprawl);
     for(const id of ['cat-tail-outline','cat-tail'])setPath(id,'M# #Q# # # #Q# # # #',tail);
-    setPath('cat-tail-stripes','M# #l# #M# #l# #M# #l# #',interpolate([33+flick,2-3*flick,5,7,39+2*flick,10-5*flick,-2,7,25+3*flick,15-6*flick,-1,4],[39,-19,6,4,45,-30,7,1,48,-41,7,-3],lift));
-    // Each limb is a single persistent shape. Kneading crosses zero without
-    // fading back to a sleeping paw; hidden limbs tuck behind the torso.
-    const farRest=[-7,2,-11,4,-12,7,-13,7];
-    const nearRest=[-2,2,-4,5,-5,9,-7,11];
-    const hindRest=[25,-3,27,0,25,5,21,6];
-    const hind=interpolate(hindRest,[29,-21,40,-5,35,9,30,13],z);
-    hind[6]+=8*kick;hind[7]+=5*Math.abs(kick);
-    leg('cat-hind-leg',hind);
-    const kneadEnv=lastMove>=0&&motions[lastMove].name==='knead-cushion'?activity:0;
-    const far=interpolate(farRest,[-11,-1,-28,9,-44,11,-50,11],z);
-    far[4]-=kneadEnv*4+2*knead;far[6]-=kneadEnv*9+3*knead;far[7]+=kneadEnv*4-2*knead;
-    leg('cat-far-leg',far);
-    $('cat-far-paw').setAttribute('cx',f(far[6]));$('cat-far-paw').setAttribute('cy',f(far[7]));
-    let near=interpolate(nearRest,[-12,1,-30,12,-48,14,-54,14],z);
-    near[4]+=3*knead-5*kneadEnv;near[6]+=4*knead-12*kneadEnv;near[7]+=2*kneadEnv+2*knead;
-    // Grooming moves the very same paw up to the face.
-    near=interpolate(near,[-5,0,-14,9,hx+4,hy+10,hx-4,hy+3],groom);
-    leg('cat-near-leg',near);
-    const extend=clamp(Math.max(z,groom,kneadEnv));
-    $('cat-near-paw').setAttribute('cx',f(near[6]));$('cat-near-paw').setAttribute('cy',f(near[7]));
+    // Stripes follow the actual tail curve, including all new poses.
+    function quad(p0,p1,p2,t){const u=1-t;return [u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1]];}
+    const stripes=[];
+    for(const t of [.32,.66,1.38]){
+      const p0=t<1?tail.slice(0,2):tail.slice(4,6),p1=t<1?tail.slice(2,4):tail.slice(6,8),p2=t<1?tail.slice(4,6):tail.slice(8,10),u=t%1;
+      const q=quad(p0,p1,p2,u),d=quad(p0,p1,p2,Math.min(1,u+.02)),dx=d[0]-q[0],dy=d[1]-q[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*3,ny=dx/len*3;
+      stripes.push(q[0]-nx,q[1]-ny,nx*2,ny*2);
+    }
+    setPath('cat-tail-stripes','M# #l# #M# #l# #M# #l# #',stripes);
+    const farRest=[-13,7],nearRest=[-7,11],hindRest=[21,6];
+    let far=interpolate(farRest,[-50,11],z),near=interpolate(nearRest,[-54,14],z),hind=interpolate(hindRest,[30,13],z);
+    far=interpolate(far,[-17,12],sit);near=interpolate(near,[-7,14],sit);hind=interpolate(hind,[25,12],sit);
+    far=interpolate(far,[-29,12],stand);near=interpolate(near,[-18,14],stand);hind=interpolate(hind,[31,13],stand);
+    far=interpolate(far,[-47,10],sprawl);near=interpolate(near,[-42,16],sprawl);hind=interpolate(hind,[45,13],sprawl);
+    far=interpolate(far,[-14,8],loaf);near=interpolate(near,[-10,12],loaf);hind=interpolate(hind,[24,9],loaf);
+    far[0]-=5*knead+5*step;far[1]-=5*Math.max(0,knead)+5*Math.max(0,step);
+    near[0]+=5*knead+5*step;near[1]-=5*Math.max(0,-knead)+5*Math.max(0,-step);
+    hind[0]+=6*kick+5*step;hind[1]-=3*Math.abs(kick)+3*Math.max(0,step);
+    near=interpolate(near,[headX-5,headY+5],groom);
+    function limb(id,root,end,bend){
+      const mid=[mix(root[0],end[0],.48)+bend,mix(root[1],end[1],.56)+2];
+      leg(id,[...root,...mid,mix(mid[0],end[0],.7),mix(mid[1],end[1],.7),...end]);
+    }
+    limb('cat-hind-leg',anchor(25,-3),hind,6);
+    limb('cat-far-leg',anchor(-14,1),far,-3);
+    limb('cat-near-leg',anchor(-9,2),near,-3);
+    $('cat-far-paw').setAttribute('cx',f(far[0]));$('cat-far-paw').setAttribute('cy',f(far[1]));
+    const extend=clamp(Math.max(z,groom,sit,stand,sprawl));
+    $('cat-near-paw').setAttribute('cx',f(near[0]));$('cat-near-paw').setAttribute('cy',f(near[1]));
     $('cat-near-paw').setAttribute('rx',f(mix(12,7,extend)));$('cat-near-paw').setAttribute('ry',f(mix(5,4,extend)));
-    $('cat-paw-lines').setAttribute('transform','translate('+f(near[6]+7)+' '+f(near[7]-11)+')');
+    $('cat-paw-lines').setAttribute('transform','translate('+f(near[0]+7)+' '+f(near[1]-11)+')');
     $('cat-near-leg').setAttribute('stroke-width',f(mix(6,9,extend)));
   }
   let current=null,started=0,nextAt=0;
