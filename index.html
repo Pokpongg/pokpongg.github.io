@@ -311,21 +311,22 @@ function init(){
   noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);const n=noise.getChannelData(0);
   // Soft, low-frequency ember bed. No sustained midrange white-noise layer.
   let warm=0;for(let i=0;i<n.length;i++){warm=.985*warm+.015*(Math.random()*2-1);n[i]=warm*3;}
-  // Distinct little wood fractures: short impulsive transients, a damped
-  // wooden resonance, and irregular secondary ticks, not long noise bursts.
-  emberSounds=Array.from({length:18},(_,j)=>{
-    const sr=ctx.sampleRate,dur=.045+Math.random()*.11;
+  // Non-tonal micro-fractures. Each event is a short irregular burst of
+  // broadband texture, with no sine wave, resonator, pitch, or ringing tail.
+  emberSounds=Array.from({length:48},(_,j)=>{
+    const sr=ctx.sampleRate,large=j>=36,dur=large?.035+Math.random()*.045:.010+Math.random()*.025;
     const buffer=ctx.createBuffer(1,Math.ceil(sr*dur),sr),a=buffer.getChannelData(0);
-    const freq=290+Math.random()*480,tau=.005+Math.random()*.013;
-    const sub=.012+Math.random()*.025,subAmp=.08+Math.random()*.22;
-    let color=0,peak=0;
+    const bursts=Array.from({length:large?4+Math.floor(Math.random()*5):1+Math.floor(Math.random()*3)},(_,k)=>({
+      start:k===0?0:Math.random()*dur*.72,
+      decay:.0009+Math.random()*(large?.005:.0025),
+      level:k===0?.75+Math.random()*.25:.10+Math.random()*.55
+    }));
+    let prev=0,slow=0,peak=0;
     for(let i=0;i<a.length;i++){
-      const t=i/sr,u=Math.max(0,t-sub);
-      color=.43*color+.57*(Math.random()*2-1);
-      const attack=Math.min(1,t/.0012),decay=Math.exp(-t/tau);
-      const tick=color*.67*decay,wood=.42*Math.sin(2*Math.PI*freq*t)*Math.exp(-t/(tau*1.65));
-      const second=t>=sub?subAmp*color*Math.min(1,u/.001)*Math.exp(-u/.0045):0;
-      a[i]=(attack*(tick+wood)+second)*Math.min(1,(dur-t)/.009);
+      const t=i/sr,white=Math.random()*2-1;
+      prev=.40*prev+.60*white;slow=.94*slow+.06*prev;
+      let env=0;for(const e of bursts){const u=t-e.start;if(u>=0)env+=e.level*Math.min(1,u/.00035)*Math.exp(-u/e.decay);}
+      a[i]=(prev-slow*.7)*env*Math.min(1,(dur-t)/.003);
       peak=Math.max(peak,Math.abs(a[i]));
     }
     if(peak>0)for(let i=0;i<a.length;i++)a[i]*=.82/peak;
@@ -382,10 +383,10 @@ function note(bus,n,t,d,v,kind=bus.song.kind){
     o.addEventListener('ended',()=>{a.disconnect();if(--remaining===0){g.disconnect();lp.disconnect()}});
   }
 }
-function crackle(t,amp){
+function crackle(t,amp,large=false){
   const n=track(ctx.createBufferSource()),lp=ctx.createBiquadFilter(),g=ctx.createGain();
-  n.buffer=emberSounds[Math.floor(Math.random()*emberSounds.length)];
-  lp.type='lowpass';lp.frequency.value=1250+Math.random()*1350;lp.Q.value=.45;
+  n.buffer=emberSounds[large?36+Math.floor(Math.random()*12):Math.floor(Math.random()*36)];
+  lp.type='lowpass';lp.frequency.value=large?2100+Math.random()*900:2700+Math.random()*1800;lp.Q.value=.5;
   g.gain.value=amp;
   n.connect(lp).connect(g).connect(fire);n.start(t);
   n.addEventListener('ended',()=>{lp.disconnect();g.disconnect()});
@@ -439,10 +440,11 @@ function schedule(){
   for(const bus of [...buses])if(bus.retireAt<=now)release(bus);
   if(fireNext<now-.5)fireNext=now+.02;
   while(fireNext<now+.45){
-    const larger=Math.random()<.20;
-    crackle(fireNext,larger?.30+Math.random()*.13:.10+Math.random()*.16);
-    if(Math.random()<.30)crackle(fireNext+.035+Math.random()*.06,.045+Math.random()*.08);
-    fireNext+=larger?.40+Math.random()*.85:.16+Math.random()*.56;
+    const larger=Math.random()<.10;
+    crackle(fireNext,larger?.22+Math.random()*.11:.065+Math.random()*.115,larger);
+    if(Math.random()<.38)crackle(fireNext+.015+Math.random()*.085,.035+Math.random()*.07);
+    if(Math.random()<.14)crackle(fireNext+.09+Math.random()*.13,.025+Math.random()*.055);
+    fireNext+=.065-Math.log(Math.max(.001,Math.random()))*.24+(larger?.16:0);
   }
   // Begin before the final bar has finished, using absolute musical time.
   if(current&&now>=current.endAt-CROSSFADE)selectTrack(randomNext(),false,now+.035);
