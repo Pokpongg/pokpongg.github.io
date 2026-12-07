@@ -305,7 +305,7 @@ function init(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio unavailable');
   ctx=new AC();master=ctx.createGain();master.gain.value=0;
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-19;lim.ratio.value=3;master.connect(lim).connect(ctx.destination);
-  music=ctx.createGain();music.gain.value=.53;music.connect(master);fire=ctx.createGain();fire.gain.value=.29;fire.connect(master);
+  music=ctx.createGain();music.gain.value=1.05;music.connect(master);fire=ctx.createGain();fire.gain.value=.29;fire.connect(master);
   reverbImpulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.1),ctx.sampleRate);
   for(let c=0;c<2;c++){const a=reverbImpulse.getChannelData(c);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3.2)}
   noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);const n=noise.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
