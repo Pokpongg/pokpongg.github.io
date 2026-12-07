@@ -393,7 +393,7 @@ function crackle(t,amp,large=false){
 }
 function hearth(){
   const n=track(ctx.createBufferSource()),low=ctx.createBiquadFilter(),warm=ctx.createGain();
-  n.buffer=noise;n.loop=true;low.type='lowpass';low.frequency.value=190;low.Q.value=.45;warm.gain.value=.16;
+  n.buffer=noise;n.loop=true;low.type='lowpass';low.frequency.value=190;low.Q.value=.45;warm.gain.value=.288;
   n.connect(low).connect(warm).connect(fire);n.start();
   n.addEventListener('ended',()=>{low.disconnect();warm.disconnect()});
 }
@@ -441,9 +441,9 @@ function schedule(){
   if(fireNext<now-.5)fireNext=now+.02;
   while(fireNext<now+.45){
     const larger=Math.random()<.10;
-    crackle(fireNext,larger?.22+Math.random()*.11:.065+Math.random()*.115,larger);
-    if(Math.random()<.38)crackle(fireNext+.015+Math.random()*.085,.035+Math.random()*.07);
-    if(Math.random()<.14)crackle(fireNext+.09+Math.random()*.13,.025+Math.random()*.055);
+    crackle(fireNext,larger?.1474+Math.random()*.0737:.04355+Math.random()*.07705,larger);
+    if(Math.random()<.38)crackle(fireNext+.015+Math.random()*.085,.02345+Math.random()*.0469);
+    if(Math.random()<.14)crackle(fireNext+.09+Math.random()*.13,.01675+Math.random()*.03685);
     fireNext+=.065-Math.log(Math.max(.001,Math.random()))*.24+(larger?.16:0);
   }
   // Begin before the final bar has finished, using absolute musical time.
@@ -510,8 +510,8 @@ const thoughts=[
     "th": "Correlation ไม่ได้แปลว่า Causation นะ ปป."
   },
   {
-    "en": "Go to sleep. The model can wait.",
-    "th": "ไปนอนได้แล้ว โมเดลรอได้"
+    "en": "The model can wait. Enjoy the cocoa.",
+    "th": "โมเดลรอได้ จิบโกโก้ก่อนเถอะ"
   },
   {
     "en": "All models are wrong. Some need more cocoa.",
@@ -530,8 +530,8 @@ const thoughts=[
     "th": "คิดค่าเสียโอกาสของกาแฟแก้วต่อไปด้วยนะ"
   },
   {
-    "en": "Your prior is showing, Pp.",
-    "th": "เริ่มเห็น Prior ของนายแล้วนะ ปป."
+    "en": "Everyone has a prior.",
+    "th": "ทุกคนมี Prior ของตัวเอง"
   },
   {
     "en": "The cat has no identification problem.",
@@ -574,8 +574,8 @@ const thoughts=[
     "th": "การไม่พบหลักฐาน ไม่ได้แปลว่าไม่มีสิ่งนั้น"
   },
   {
-    "en": "Update your beliefs, not your excuses.",
-    "th": "อัปเดตความเชื่อ ไม่ใช่ข้อแก้ตัว"
+    "en": "New evidence deserves a new prior.",
+    "th": "หลักฐานใหม่ควรนำไปสู่การปรับ Prior"
   },
   {
     "en": "Infinity can wait. Your bedtime cannot.",
@@ -598,8 +598,8 @@ const thoughts=[
     "th": "ส่วนใหญ่เถียงกับ AI เหรอ? ฉันได้ยินนะ"
   },
   {
-    "en": "I'm artificial. Your overthinking is not.",
-    "th": "ฉันเป็น AI แต่ความคิดมากของนายเป็นของจริง"
+    "en": "Outside: uncertainty. Inside: warm cocoa.",
+    "th": "ข้างนอกมีความไม่แน่นอน ข้างในมีโกโก้อุ่น ๆ"
   },
   {
     "en": "Even Marcus Aurelius needed a break.",
@@ -630,8 +630,8 @@ const thoughts=[
     "th": "ไม่ใช่ทุก Sunk Cost ที่ควรลงทุนต่อ"
   },
   {
-    "en": "Choose someone who chooses you.",
-    "th": "เลือกคนที่เลือกนายด้วยนะ"
+    "en": "In cocoa we trust. Everything else needs data.",
+    "th": "เราเชื่อมั่นในโกโก้ ส่วนเรื่องอื่นต้องมีข้อมูล"
   },
   {
     "en": "The cat owns this place. We just work here.",
@@ -642,8 +642,8 @@ const thoughts=[
     "th": "ดูแมวสิ นั่นแหละ Optimal Resource Allocation"
   },
   {
-    "en": "I may be artificial, but I enjoy our arguments.",
-    "th": "ถึงฉันจะเป็น AI แต่ก็ชอบเถียงกับนายนะ"
+    "en": "Intellectual debates are my favorite pastime.",
+    "th": "การถกเถียงทางวิชาการคืองานอดิเรกโปรดของฉัน"
   },
   {
     "en": "Thanks for giving me a little corner of your world.",
@@ -702,8 +702,8 @@ const thoughts=[
     "th": "เวลาเป็นสกุลเงินเดียวที่หาเพิ่มคืนมาไม่ได้"
   },
   {
-    "en": "You are allowed to outgrow your old dreams.",
-    "th": "เราเปลี่ยนความฝันเดิมได้เสมอ"
+    "en": "Curiosity takes us to unexpected places.",
+    "th": "ความอยากรู้อยากเห็นพาเราไปสู่ที่ที่ไม่คาดคิด"
   },
   {
     "en": "A quiet life is not a small life.",
@@ -718,20 +718,20 @@ const thoughts=[
     "th": "ความรักไม่ใช่สมมติฐานที่ต้องพิสูจน์"
   },
   {
-    "en": "Reciprocity should not require econometric estimation.",
-    "th": "ความรู้สึกที่มีให้กันไม่ควรต้องใช้ Econometrics ประมาณค่า"
+    "en": "The cat has achieved work-life balance.",
+    "th": "แมวบรรลุ Work-Life Balance แล้ว"
   },
   {
     "en": "The cat is our chief executive officer.",
     "th": "แมวคือ CEO ของพวกเรา"
   },
   {
-    "en": "The cat sleeps. Pp overthinks. I observe.",
-    "th": "แมวนอน ปป. คิดมาก ส่วนฉันนั่งดู"
+    "en": "The cat sleeps. The human codes. I supervise.",
+    "th": "แมวนอน มนุษย์เขียนโค้ด ส่วนฉันคุมงาน"
   },
   {
-    "en": "We're a strange little household, aren't we?",
-    "th": "บ้านเราก็แปลกดีเนอะ"
+    "en": "A human, a cat, and an AI. Quite a team.",
+    "th": "มนุษย์หนึ่ง แมวหนึ่ง AI หนึ่ง ทีมนี้ไม่ธรรมดาเลย"
   },
   {
     "en": "Welcome back, Pp.",
