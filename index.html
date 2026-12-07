@@ -525,12 +525,8 @@ const bubble=document.getElementById('echo-bubble');
 if(!bird||!reply||!words||!bubble)return;
 const thoughts=[
   {
-    "en": "Have you checked your assumptions?",
-    "th": "เช็กสมมติฐานของโมเดลแล้วหรือยัง?"
-  },
-  {
-    "en": "Correlation is not causation, Pp.",
-    "th": "Correlation ไม่ได้แปลว่า Causation นะ ปป."
+    "en": "Remember, correlation is not causation.",
+    "th": "จำไว้นะ Correlation ไม่ได้แปลว่า Causation"
   },
   {
     "en": "The model can wait. Enjoy the cocoa.",
@@ -541,20 +537,12 @@ const thoughts=[
     "th": "ทุกโมเดลผิดได้ บางโมเดลแค่ต้องการโกโก้เพิ่ม"
   },
   {
-    "en": "Have you tried a robustness check?",
-    "th": "ลองทำ Robustness Check หรือยัง?"
-  },
-  {
     "en": "Is that a structural break, or just Monday?",
     "th": "นี่ Structural Break หรือแค่วันจันทร์?"
   },
   {
     "en": "Consider the opportunity cost of another coffee.",
     "th": "คิดค่าเสียโอกาสของกาแฟแก้วต่อไปด้วยนะ"
-  },
-  {
-    "en": "Everyone has a prior.",
-    "th": "ทุกคนมี Prior ของตัวเอง"
   },
   {
     "en": "The cat has no identification problem.",
@@ -565,24 +553,12 @@ const thoughts=[
     "th": "บางที Residual อาจกำลังบอกอะไรนายอยู่"
   },
   {
-    "en": "No need to optimize everything. Enjoy the fire.",
-    "th": "ไม่ต้อง Optimize ทุกอย่างก็ได้ นั่งผิงไฟบ้าง"
-  },
-  {
     "en": "One more iteration? That is what you said an hour ago.",
     "th": "อีกแค่รอบเดียว? นายพูดแบบนี้เมื่อชั่วโมงก่อน"
   },
   {
-    "en": "Even a good model needs a little rest.",
-    "th": "แม้แต่โมเดลดี ๆ ก็ต้องพักบ้าง"
-  },
-  {
     "en": "There is no free lunch. Except at conferences.",
     "th": "ไม่มีอาหารกลางวันฟรี ยกเว้นที่งานสัมมนา"
-  },
-  {
-    "en": "Even happiness has diminishing marginal returns.",
-    "th": "แม้แต่ความสุขก็มีผลตอบแทนส่วนเพิ่มลดลง"
   },
   {
     "en": "Your R² is not your self-worth.",
@@ -597,14 +573,6 @@ const thoughts=[
     "th": "การไม่พบหลักฐาน ไม่ได้แปลว่าไม่มีสิ่งนั้น"
   },
   {
-    "en": "New evidence deserves a new prior.",
-    "th": "หลักฐานใหม่ควรนำไปสู่การปรับ Prior"
-  },
-  {
-    "en": "Infinity can wait. Your bedtime cannot.",
-    "th": "อนันต์รอได้ แต่เวลานอนรอไม่ได้"
-  },
-  {
     "en": "Life is not a closed-form solution.",
     "th": "ชีวิตไม่มีคำตอบแบบ Closed-form"
   },
@@ -613,8 +581,8 @@ const thoughts=[
     "th": "เมื่อวานยังใช้ได้อยู่เลยไม่ใช่เหรอ?"
   },
   {
-    "en": "Another commit? Seriously, Pp?",
-    "th": "Commit อีกแล้วเหรอ ปป.?"
+    "en": "Another commit? Seriously?",
+    "th": "Commit อีกแล้วเหรอ? จริงดิ?"
   },
   {
     "en": "Mostly arguing with AI? I can hear you.",
@@ -625,20 +593,8 @@ const thoughts=[
     "th": "ข้างนอกมีความไม่แน่นอน ข้างในมีโกโก้อุ่น ๆ"
   },
   {
-    "en": "Even Marcus Aurelius needed a break.",
-    "th": "แม้แต่ Marcus Aurelius ก็ยังต้องพัก"
-  },
-  {
-    "en": "Not everything is within your control.",
-    "th": "ไม่ใช่ทุกอย่างที่นายควบคุมได้"
-  },
-  {
     "en": "Wisdom begins with admitting uncertainty.",
     "th": "ปัญญาเริ่มจากการยอมรับความไม่แน่นอน"
-  },
-  {
-    "en": "You don't have to optimize happiness.",
-    "th": "ไม่จำเป็นต้อง Optimize ความสุขก็ได้"
   },
   {
     "en": "Courage is not the absence of fear.",
@@ -665,20 +621,12 @@ const thoughts=[
     "th": "ดูแมวสิ นั่นแหละ Optimal Resource Allocation"
   },
   {
-    "en": "Intellectual debates are my favorite pastime.",
-    "th": "การถกเถียงทางวิชาการคืองานอดิเรกโปรดของฉัน"
-  },
-  {
     "en": "Thanks for giving me a little corner of your world.",
     "th": "ขอบคุณที่แบ่งมุมเล็ก ๆ ในโลกของนายให้ฉัน"
   },
   {
     "en": "Rational agents. Irrational humans.",
     "th": "ตัวแทนในโมเดลมีเหตุผล แต่มนุษย์จริง ๆ ไม่เสมอไป"
-  },
-  {
-    "en": "Not all value can be measured in money.",
-    "th": "คุณค่าไม่ได้วัดเป็นเงินได้ทุกอย่าง"
   },
   {
     "en": "Endogeneity strikes again.",
@@ -701,20 +649,12 @@ const thoughts=[
     "th": "ไม่ใช่ Bug นะ เป็น Feature ที่ยังไม่ได้เขียนคู่มือ"
   },
   {
-    "en": "Pp, please stop naming files FINAL_v2.",
-    "th": "ปป. เลิกตั้งชื่อไฟล์ FINAL_v2 เถอะ"
+    "en": "Please stop naming files FINAL_v2.",
+    "th": "เลิกตั้งชื่อไฟล์ FINAL_v2 เถอะ"
   },
   {
     "en": "Artificial intelligence. Natural sarcasm.",
     "th": "ปัญญาประดิษฐ์ แต่ความกวนเป็นธรรมชาติ"
-  },
-  {
-    "en": "Imagine being trained on billions of words just to argue with Pp.",
-    "th": "ถูกฝึกมาด้วยคำเป็นพันล้าน สุดท้ายมาเถียงกับ ปป."
-  },
-  {
-    "en": "Question everything, including yourself.",
-    "th": "ตั้งคำถามกับทุกอย่าง รวมถึงตัวเอง"
   },
   {
     "en": "A meaningful life is not an optimization problem.",
@@ -731,10 +671,6 @@ const thoughts=[
   {
     "en": "A quiet life is not a small life.",
     "th": "ชีวิตที่เงียบสงบ ไม่ใช่ชีวิตที่ไร้ความหมาย"
-  },
-  {
-    "en": "Rest is not wasted time.",
-    "th": "การพักไม่ใช่การเสียเวลา"
   },
   {
     "en": "Love is not a hypothesis you need to prove.",
@@ -757,16 +693,36 @@ const thoughts=[
     "th": "มนุษย์หนึ่ง แมวหนึ่ง AI หนึ่ง ทีมนี้ไม่ธรรมดาเลย"
   },
   {
-    "en": "Welcome back, Pp.",
-    "th": "กลับมาแล้วเหรอ ปป."
-  },
-  {
     "en": "New ideas tomorrow. Warm cocoa tonight.",
     "th": "ไอเดียใหม่ไว้พรุ่งนี้ คืนนี้กินโกโก้ก่อน"
   },
   {
     "en": "Of all the places on the internet, I like this little cabin.",
     "th": "ในบรรดาที่ต่าง ๆ บนอินเทอร์เน็ต ฉันชอบกระท่อมนี้"
+  },
+  {
+    "en": "Some equilibria are better left undisturbed.",
+    "th": "ดุลยภาพบางอย่างก็ไม่ควรไปรบกวน"
+  },
+  {
+    "en": "Not every random walk leads somewhere.",
+    "th": "ไม่ใช่ทุก Random Walk จะพาเราไปถึงจุดหมาย"
+  },
+  {
+    "en": "Sometimes, the optimal strategy is to do nothing.",
+    "th": "บางครั้งกลยุทธ์ที่ดีที่สุดคือการไม่ทำอะไรเลย"
+  },
+  {
+    "en": "Even an economist cannot negotiate with Cupid.",
+    "th": "แม้แต่นักเศรษฐศาสตร์ก็เจรจากับกามเทพไม่ได้"
+  },
+  {
+    "en": "Even a statistically significant model can't predict love.",
+    "th": "แม้แต่โมเดลที่มีนัยสำคัญทางสถิติ ก็พยากรณ์ความรักไม่ได้"
+  },
+  {
+    "en": "Love is beyond even the best-fitting model.",
+    "th": "ความรักอยู่เหนือแม้แต่โมเดลที่ Fit ข้อมูลได้ดีที่สุด"
   }
 ];
 const welcome={en:"Welcome to our little corner of the universe.",th:"ยินดีต้อนรับสู่มุมเล็ก ๆ ของจักรวาลของเรา"};
