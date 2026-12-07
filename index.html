@@ -259,8 +259,10 @@ const thoughts=[
 'One more iteration? That is what you said an hour ago.',
 'Even a good model needs a little rest.'
 ];
-let previous=-1, hideTimer=0;
+let previous=-1, hideTimer=0, nextTimer=0;
 function speak(){
+  clearTimeout(nextTimer);
+  if(document.hidden)return;
   let n=Math.floor(Math.random()*(thoughts.length-1));
   if(previous>=0&&n>=previous)n++;
   else if(previous<0)n=Math.floor(Math.random()*thoughts.length);
@@ -274,10 +276,20 @@ function speak(){
   reply.textContent='Echo: '+thought;
   bubble.setAttribute('data-visible','true');
   clearTimeout(hideTimer);
-  hideTimer=setTimeout(()=>bubble.setAttribute('data-visible','false'),5800);
+  hideTimer=setTimeout(()=>bubble.setAttribute('data-visible','false'),5000);
+  nextTimer=setTimeout(speak,10000);
+}
+function pauseEcho(){
+  clearTimeout(nextTimer);
+  clearTimeout(hideTimer);
+  bubble.setAttribute('data-visible','false');
 }
 bird.addEventListener('click',speak);
 bird.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speak();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseEcho();else speak();});
+window.addEventListener('pagehide',pauseEcho);
+window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)speak();});
+if(!document.hidden)speak();
 })();
 </script>
 </body></html>
