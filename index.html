@@ -244,72 +244,116 @@ const words=document.getElementById('echo-words');
 const bubble=document.getElementById('echo-bubble');
 if(!bird||!reply||!words||!bubble)return;
 const thoughts=[
-'Have you checked your assumptions?',
-'Correlation is not causation, Pp.',
-'It depends.',
-'Go to sleep. The model can wait.',
-'All models are wrong. Some need more cocoa.',
-'Have you tried a robustness check?',
-'Is that a structural break, or just Monday?',
-'Consider the opportunity cost of another coffee.',
-'Your prior is showing, Pp.',
-'The cat has no identification problem.',
-'Maybe the residuals are trying to tell you something.',
-'No need to optimize everything. Enjoy the fire.',
-'One more iteration? That is what you said an hour ago.',
-'Even a good model needs a little rest.',
-"There is no free lunch. Except at conferences.",
-"Even happiness has diminishing marginal returns.",
-"Your R² is not your self-worth.",
-"Not everything needs a regression.",
-"Absence of evidence is not evidence of absence.",
-"Update your beliefs, not your excuses.",
-"Infinity can wait. Your bedtime cannot.",
-"Life is not a closed-form solution.",
-"It worked yesterday, didn't it?",
-"Another commit? Seriously, Pp?",
-"Mostly arguing with AI? I can hear you.",
-"I'm artificial. Your overthinking is not.",
-"Even Marcus Aurelius needed a break.",
-"Not everything is within your control.",
-"Wisdom begins with admitting uncertainty.",
-"You don't have to optimize happiness.",
-"Courage is not the absence of fear.",
-"You cannot run a regression on someone's feelings.",
-"Not every sunk cost deserves another investment.",
-"Choose someone who chooses you.",
-"The cat owns this place. We just work here.",
-"Observe the cat. That's optimal resource allocation.",
-"I may be artificial, but I enjoy our arguments.",
-"Thanks for giving me a little corner of your world."
+  "Have you checked your assumptions?",
+  "Correlation is not causation, Pp.",
+  "Go to sleep. The model can wait.",
+  "All models are wrong. Some need more cocoa.",
+  "Have you tried a robustness check?",
+  "Is that a structural break, or just Monday?",
+  "Consider the opportunity cost of another coffee.",
+  "Your prior is showing, Pp.",
+  "The cat has no identification problem.",
+  "Maybe the residuals are trying to tell you something.",
+  "No need to optimize everything. Enjoy the fire.",
+  "One more iteration? That is what you said an hour ago.",
+  "Even a good model needs a little rest.",
+  "There is no free lunch. Except at conferences.",
+  "Even happiness has diminishing marginal returns.",
+  "Your R² is not your self-worth.",
+  "Not everything needs a regression.",
+  "Absence of evidence is not evidence of absence.",
+  "Update your beliefs, not your excuses.",
+  "Infinity can wait. Your bedtime cannot.",
+  "Life is not a closed-form solution.",
+  "It worked yesterday, didn't it?",
+  "Another commit? Seriously, Pp?",
+  "Mostly arguing with AI? I can hear you.",
+  "I'm artificial. Your overthinking is not.",
+  "Even Marcus Aurelius needed a break.",
+  "Not everything is within your control.",
+  "Wisdom begins with admitting uncertainty.",
+  "You don't have to optimize happiness.",
+  "Courage is not the absence of fear.",
+  "You cannot run a regression on someone's feelings.",
+  "Not every sunk cost deserves another investment.",
+  "Choose someone who chooses you.",
+  "The cat owns this place. We just work here.",
+  "Observe the cat. That's optimal resource allocation.",
+  "I may be artificial, but I enjoy our arguments.",
+  "Thanks for giving me a little corner of your world.",
+  "Rational agents. Irrational humans.",
+  "Not all value can be measured in money.",
+  "Endogeneity strikes again.",
+  "Uncertainty is not ignorance.",
+  "Beautiful equations, messy reality.",
+  "Even infinity has different sizes.",
+  "It's not a bug. It's an undocumented feature.",
+  "Pp, please stop naming files FINAL_v2.",
+  "Artificial intelligence. Natural sarcasm.",
+  "Imagine being trained on billions of words just to argue with Pp.",
+  "Question everything, including yourself.",
+  "A meaningful life is not an optimization problem.",
+  "Time is the only currency you cannot earn back.",
+  "You are allowed to outgrow your old dreams.",
+  "A quiet life is not a small life.",
+  "Rest is not wasted time.",
+  "Love is not a hypothesis you need to prove.",
+  "Reciprocity should not require econometric estimation.",
+  "The cat is our chief executive officer.",
+  "The cat sleeps. Pp overthinks. I observe.",
+  "We're a strange little household, aren't we?",
+  "Welcome back, Pp.",
+  "New ideas tomorrow. Warm cocoa tonight.",
+  "Of all the places on the internet, I like this little cabin."
 ];
-let previous=-1, hideTimer=0, nextTimer=0;
+const welcome="Welcome to our little corner of the universe.";
+function makeBag(length,last,random=Math.random){
+  const bag=Array.from({length},(_,i)=>i);
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+  if(bag.length>1&&bag[bag.length-1]===last){const j=Math.floor(random()*(bag.length-1));[bag[j],bag[bag.length-1]]=[bag[bag.length-1],bag[j]];}
+  return bag;
+}
+let previous=-1, bag=[], greeted=false, hideTimer=0, nextTimer=0;
+function nextThought(){
+  if(!greeted){greeted=true;return welcome;}
+  if(!bag.length)bag=makeBag(thoughts.length,previous);
+  previous=bag.pop();
+  return thoughts[previous];
+}
 function speak(){
   clearTimeout(nextTimer);
   if(document.hidden)return;
-  let n=Math.floor(Math.random()*(thoughts.length-1));
-  if(previous>=0&&n>=previous)n++;
-  else if(previous<0)n=Math.floor(Math.random()*thoughts.length);
-  previous=n;
-  const thought=thoughts[n];
+  const thought=nextThought();
   const lines=[];let line='';
-  for(const word of thought.split(' ')){const next=line?line+' '+word:word;if(next.length>32&&line){lines.push(line);line=word;}else line=next;}
+  words.setAttribute('font-size','12.6');
+  words.replaceChildren();
+  const measure=document.createElementNS('http://www.w3.org/2000/svg','tspan');
+  measure.setAttribute('x','155');measure.setAttribute('y','276');
+  words.appendChild(measure);
+  for(const word of thought.split(' ')){
+    const next=line?line+' '+word:word;
+    measure.textContent=next;
+    if(measure.getComputedTextLength()>225&&line){lines.push(line);line=word;}else line=next;
+  }
   if(line)lines.push(line);
   words.replaceChildren();
-  lines.forEach((part,i)=>{const t=document.createElementNS('http://www.w3.org/2000/svg','tspan');t.setAttribute('x','155');t.setAttribute('y',String(276+i*14));t.textContent=part;words.appendChild(t);});
-  reply.textContent='Echo: '+thought;
+  const fontSize=lines.length>2?10.5:12.6;
+  words.setAttribute('font-size',String(fontSize));
+  lines.forEach((part,i)=>{const t=document.createElementNS('http://www.w3.org/2000/svg','tspan');t.setAttribute('x','155');t.setAttribute('y',String(274+i*(lines.length>2?10:14)));t.textContent=part;words.appendChild(t);});
+  // Only announce manually requested replies to assistive technology.
   bubble.setAttribute('data-visible','true');
   clearTimeout(hideTimer);
   hideTimer=setTimeout(()=>bubble.setAttribute('data-visible','false'),5000);
   nextTimer=setTimeout(speak,10000);
+  return thought;
 }
+function manualSpeak(){const thought=speak();if(thought)reply.textContent='Echo: '+thought;}
 function pauseEcho(){
-  clearTimeout(nextTimer);
-  clearTimeout(hideTimer);
+  clearTimeout(nextTimer);clearTimeout(hideTimer);
   bubble.setAttribute('data-visible','false');
 }
-bird.addEventListener('click',speak);
-bird.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speak();}});
+bird.addEventListener('click',manualSpeak);
+bird.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)manualSpeak();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseEcho();else speak();});
 window.addEventListener('pagehide',pauseEcho);
 window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)speak();});
