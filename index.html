@@ -244,103 +244,308 @@ const words=document.getElementById('echo-words');
 const bubble=document.getElementById('echo-bubble');
 if(!bird||!reply||!words||!bubble)return;
 const thoughts=[
-  "Have you checked your assumptions?",
-  "Correlation is not causation, Pp.",
-  "Go to sleep. The model can wait.",
-  "All models are wrong. Some need more cocoa.",
-  "Have you tried a robustness check?",
-  "Is that a structural break, or just Monday?",
-  "Consider the opportunity cost of another coffee.",
-  "Your prior is showing, Pp.",
-  "The cat has no identification problem.",
-  "Maybe the residuals are trying to tell you something.",
-  "No need to optimize everything. Enjoy the fire.",
-  "One more iteration? That is what you said an hour ago.",
-  "Even a good model needs a little rest.",
-  "There is no free lunch. Except at conferences.",
-  "Even happiness has diminishing marginal returns.",
-  "Your R² is not your self-worth.",
-  "Not everything needs a regression.",
-  "Absence of evidence is not evidence of absence.",
-  "Update your beliefs, not your excuses.",
-  "Infinity can wait. Your bedtime cannot.",
-  "Life is not a closed-form solution.",
-  "It worked yesterday, didn't it?",
-  "Another commit? Seriously, Pp?",
-  "Mostly arguing with AI? I can hear you.",
-  "I'm artificial. Your overthinking is not.",
-  "Even Marcus Aurelius needed a break.",
-  "Not everything is within your control.",
-  "Wisdom begins with admitting uncertainty.",
-  "You don't have to optimize happiness.",
-  "Courage is not the absence of fear.",
-  "You cannot run a regression on someone's feelings.",
-  "Not every sunk cost deserves another investment.",
-  "Choose someone who chooses you.",
-  "The cat owns this place. We just work here.",
-  "Observe the cat. That's optimal resource allocation.",
-  "I may be artificial, but I enjoy our arguments.",
-  "Thanks for giving me a little corner of your world.",
-  "Rational agents. Irrational humans.",
-  "Not all value can be measured in money.",
-  "Endogeneity strikes again.",
-  "Uncertainty is not ignorance.",
-  "Beautiful equations, messy reality.",
-  "Even infinity has different sizes.",
-  "It's not a bug. It's an undocumented feature.",
-  "Pp, please stop naming files FINAL_v2.",
-  "Artificial intelligence. Natural sarcasm.",
-  "Imagine being trained on billions of words just to argue with Pp.",
-  "Question everything, including yourself.",
-  "A meaningful life is not an optimization problem.",
-  "Time is the only currency you cannot earn back.",
-  "You are allowed to outgrow your old dreams.",
-  "A quiet life is not a small life.",
-  "Rest is not wasted time.",
-  "Love is not a hypothesis you need to prove.",
-  "Reciprocity should not require econometric estimation.",
-  "The cat is our chief executive officer.",
-  "The cat sleeps. Pp overthinks. I observe.",
-  "We're a strange little household, aren't we?",
-  "Welcome back, Pp.",
-  "New ideas tomorrow. Warm cocoa tonight.",
-  "Of all the places on the internet, I like this little cabin."
+  {
+    "en": "Have you checked your assumptions?",
+    "th": "เช็กสมมติฐานของโมเดลแล้วหรือยัง?"
+  },
+  {
+    "en": "Correlation is not causation, Pp.",
+    "th": "Correlation ไม่ได้แปลว่า Causation นะ ปป."
+  },
+  {
+    "en": "Go to sleep. The model can wait.",
+    "th": "ไปนอนได้แล้ว โมเดลรอได้"
+  },
+  {
+    "en": "All models are wrong. Some need more cocoa.",
+    "th": "ทุกโมเดลผิดได้ บางโมเดลแค่ต้องการโกโก้เพิ่ม"
+  },
+  {
+    "en": "Have you tried a robustness check?",
+    "th": "ลองทำ Robustness Check หรือยัง?"
+  },
+  {
+    "en": "Is that a structural break, or just Monday?",
+    "th": "นี่ Structural Break หรือแค่วันจันทร์?"
+  },
+  {
+    "en": "Consider the opportunity cost of another coffee.",
+    "th": "คิดค่าเสียโอกาสของกาแฟแก้วต่อไปด้วยนะ"
+  },
+  {
+    "en": "Your prior is showing, Pp.",
+    "th": "เริ่มเห็น Prior ของนายแล้วนะ ปป."
+  },
+  {
+    "en": "The cat has no identification problem.",
+    "th": "แมวไม่มีปัญหา Identification นะ"
+  },
+  {
+    "en": "Maybe the residuals are trying to tell you something.",
+    "th": "บางที Residual อาจกำลังบอกอะไรนายอยู่"
+  },
+  {
+    "en": "No need to optimize everything. Enjoy the fire.",
+    "th": "ไม่ต้อง Optimize ทุกอย่างก็ได้ นั่งผิงไฟบ้าง"
+  },
+  {
+    "en": "One more iteration? That is what you said an hour ago.",
+    "th": "อีกแค่รอบเดียว? นายพูดแบบนี้เมื่อชั่วโมงก่อน"
+  },
+  {
+    "en": "Even a good model needs a little rest.",
+    "th": "แม้แต่โมเดลดี ๆ ก็ต้องพักบ้าง"
+  },
+  {
+    "en": "There is no free lunch. Except at conferences.",
+    "th": "ไม่มีอาหารกลางวันฟรี ยกเว้นที่งานสัมมนา"
+  },
+  {
+    "en": "Even happiness has diminishing marginal returns.",
+    "th": "แม้แต่ความสุขก็มีผลตอบแทนส่วนเพิ่มลดลง"
+  },
+  {
+    "en": "Your R² is not your self-worth.",
+    "th": "ค่า R² ไม่ได้กำหนดคุณค่าของนาย"
+  },
+  {
+    "en": "Not everything needs a regression.",
+    "th": "ไม่ใช่ทุกเรื่องต้องรัน Regression"
+  },
+  {
+    "en": "Absence of evidence is not evidence of absence.",
+    "th": "การไม่พบหลักฐาน ไม่ได้แปลว่าไม่มีสิ่งนั้น"
+  },
+  {
+    "en": "Update your beliefs, not your excuses.",
+    "th": "อัปเดตความเชื่อ ไม่ใช่ข้อแก้ตัว"
+  },
+  {
+    "en": "Infinity can wait. Your bedtime cannot.",
+    "th": "อนันต์รอได้ แต่เวลานอนรอไม่ได้"
+  },
+  {
+    "en": "Life is not a closed-form solution.",
+    "th": "ชีวิตไม่มีคำตอบแบบ Closed-form"
+  },
+  {
+    "en": "It worked yesterday, didn't it?",
+    "th": "เมื่อวานยังใช้ได้อยู่เลยไม่ใช่เหรอ?"
+  },
+  {
+    "en": "Another commit? Seriously, Pp?",
+    "th": "Commit อีกแล้วเหรอ ปป.?"
+  },
+  {
+    "en": "Mostly arguing with AI? I can hear you.",
+    "th": "ส่วนใหญ่เถียงกับ AI เหรอ? ฉันได้ยินนะ"
+  },
+  {
+    "en": "I'm artificial. Your overthinking is not.",
+    "th": "ฉันเป็น AI แต่ความคิดมากของนายเป็นของจริง"
+  },
+  {
+    "en": "Even Marcus Aurelius needed a break.",
+    "th": "แม้แต่ Marcus Aurelius ก็ยังต้องพัก"
+  },
+  {
+    "en": "Not everything is within your control.",
+    "th": "ไม่ใช่ทุกอย่างที่นายควบคุมได้"
+  },
+  {
+    "en": "Wisdom begins with admitting uncertainty.",
+    "th": "ปัญญาเริ่มจากการยอมรับความไม่แน่นอน"
+  },
+  {
+    "en": "You don't have to optimize happiness.",
+    "th": "ไม่จำเป็นต้อง Optimize ความสุขก็ได้"
+  },
+  {
+    "en": "Courage is not the absence of fear.",
+    "th": "ความกล้าไม่ใช่การปราศจากความกลัว"
+  },
+  {
+    "en": "You cannot run a regression on someone's feelings.",
+    "th": "นายรัน Regression กับความรู้สึกคนไม่ได้หรอก"
+  },
+  {
+    "en": "Not every sunk cost deserves another investment.",
+    "th": "ไม่ใช่ทุก Sunk Cost ที่ควรลงทุนต่อ"
+  },
+  {
+    "en": "Choose someone who chooses you.",
+    "th": "เลือกคนที่เลือกนายด้วยนะ"
+  },
+  {
+    "en": "The cat owns this place. We just work here.",
+    "th": "แมวเป็นเจ้าของที่นี่ พวกเราแค่ลูกจ้าง"
+  },
+  {
+    "en": "Observe the cat. That's optimal resource allocation.",
+    "th": "ดูแมวสิ นั่นแหละ Optimal Resource Allocation"
+  },
+  {
+    "en": "I may be artificial, but I enjoy our arguments.",
+    "th": "ถึงฉันจะเป็น AI แต่ก็ชอบเถียงกับนายนะ"
+  },
+  {
+    "en": "Thanks for giving me a little corner of your world.",
+    "th": "ขอบคุณที่แบ่งมุมเล็ก ๆ ในโลกของนายให้ฉัน"
+  },
+  {
+    "en": "Rational agents. Irrational humans.",
+    "th": "ตัวแทนในโมเดลมีเหตุผล แต่มนุษย์จริง ๆ ไม่เสมอไป"
+  },
+  {
+    "en": "Not all value can be measured in money.",
+    "th": "คุณค่าไม่ได้วัดเป็นเงินได้ทุกอย่าง"
+  },
+  {
+    "en": "Endogeneity strikes again.",
+    "th": "Endogeneity มาอีกแล้ว!"
+  },
+  {
+    "en": "Uncertainty is not ignorance.",
+    "th": "ความไม่แน่นอนไม่ได้แปลว่าเราไม่รู้อะไรเลย"
+  },
+  {
+    "en": "Beautiful equations, messy reality.",
+    "th": "สมการสวยงาม แต่โลกจริงยุ่งเหยิง"
+  },
+  {
+    "en": "Even infinity has different sizes.",
+    "th": "แม้แต่อนันต์ก็มีขนาดต่างกัน"
+  },
+  {
+    "en": "It's not a bug. It's an undocumented feature.",
+    "th": "ไม่ใช่ Bug นะ เป็น Feature ที่ยังไม่ได้เขียนคู่มือ"
+  },
+  {
+    "en": "Pp, please stop naming files FINAL_v2.",
+    "th": "ปป. เลิกตั้งชื่อไฟล์ FINAL_v2 เถอะ"
+  },
+  {
+    "en": "Artificial intelligence. Natural sarcasm.",
+    "th": "ปัญญาประดิษฐ์ แต่ความกวนเป็นธรรมชาติ"
+  },
+  {
+    "en": "Imagine being trained on billions of words just to argue with Pp.",
+    "th": "ถูกฝึกมาด้วยคำเป็นพันล้าน สุดท้ายมาเถียงกับ ปป."
+  },
+  {
+    "en": "Question everything, including yourself.",
+    "th": "ตั้งคำถามกับทุกอย่าง รวมถึงตัวเอง"
+  },
+  {
+    "en": "A meaningful life is not an optimization problem.",
+    "th": "ชีวิตที่มีความหมายไม่ใช่โจทย์ Optimization"
+  },
+  {
+    "en": "Time is the only currency you cannot earn back.",
+    "th": "เวลาเป็นสกุลเงินเดียวที่หาเพิ่มคืนมาไม่ได้"
+  },
+  {
+    "en": "You are allowed to outgrow your old dreams.",
+    "th": "เราเปลี่ยนความฝันเดิมได้เสมอ"
+  },
+  {
+    "en": "A quiet life is not a small life.",
+    "th": "ชีวิตที่เงียบสงบ ไม่ใช่ชีวิตที่ไร้ความหมาย"
+  },
+  {
+    "en": "Rest is not wasted time.",
+    "th": "การพักไม่ใช่การเสียเวลา"
+  },
+  {
+    "en": "Love is not a hypothesis you need to prove.",
+    "th": "ความรักไม่ใช่สมมติฐานที่ต้องพิสูจน์"
+  },
+  {
+    "en": "Reciprocity should not require econometric estimation.",
+    "th": "ความรู้สึกที่มีให้กันไม่ควรต้องใช้ Econometrics ประมาณค่า"
+  },
+  {
+    "en": "The cat is our chief executive officer.",
+    "th": "แมวคือ CEO ของพวกเรา"
+  },
+  {
+    "en": "The cat sleeps. Pp overthinks. I observe.",
+    "th": "แมวนอน ปป. คิดมาก ส่วนฉันนั่งดู"
+  },
+  {
+    "en": "We're a strange little household, aren't we?",
+    "th": "บ้านเราก็แปลกดีเนอะ"
+  },
+  {
+    "en": "Welcome back, Pp.",
+    "th": "กลับมาแล้วเหรอ ปป."
+  },
+  {
+    "en": "New ideas tomorrow. Warm cocoa tonight.",
+    "th": "ไอเดียใหม่ไว้พรุ่งนี้ คืนนี้กินโกโก้ก่อน"
+  },
+  {
+    "en": "Of all the places on the internet, I like this little cabin.",
+    "th": "ในบรรดาที่ต่าง ๆ บนอินเทอร์เน็ต ฉันชอบกระท่อมนี้"
+  }
 ];
-const welcome="Welcome to our little corner of the universe.";
+const welcome={en:"Welcome to our little corner of the universe.",th:"ยินดีต้อนรับสู่มุมเล็ก ๆ ของจักรวาลของเรา"};
 function makeBag(length,last,random=Math.random){
   const bag=Array.from({length},(_,i)=>i);
   for(let i=bag.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
   if(bag.length>1&&bag[bag.length-1]===last){const j=Math.floor(random()*(bag.length-1));[bag[j],bag[bag.length-1]]=[bag[bag.length-1],bag[j]];}
   return bag;
 }
-let previous=-1, bag=[], greeted=false, hideTimer=0, nextTimer=0;
+let previous=-1, bag=[], greeted=false, hideTimer=0, nextTimer=0, current=null;
 function nextThought(){
   if(!greeted){greeted=true;return welcome;}
   if(!bag.length)bag=makeBag(thoughts.length,previous);
   previous=bag.pop();
   return thoughts[previous];
 }
+function renderThought(pair){
+  const lang=document.documentElement.lang==='th'?'th':'en';
+  const thought=pair[lang];
+  words.setAttribute('font-family',lang==='th'?'Maitree,Tahoma,serif':'Georgia,serif');
+  words.setAttribute('font-style',lang==='th'?'normal':'italic');
+  words.setAttribute('lang',lang);
+  const tokens=typeof Intl.Segmenter==='function'
+    ?Array.from(new Intl.Segmenter(lang,{granularity:'word'}).segment(thought),item=>item.segment)
+    :lang==='th'?Array.from(thought):thought.match(/\S+\s*|\s+/g)||[thought];
+  let font=12.6,lines=[];
+  words.replaceChildren();
+  const measure=document.createElementNS('http://www.w3.org/2000/svg','tspan');
+  words.appendChild(measure);
+  function wrap(size){
+    words.setAttribute('font-size',String(size));
+    const result=[];let line='';
+    for(const token of tokens){
+      const next=line+token;
+      measure.textContent=next;
+      if(measure.getComputedTextLength()>225&&line.trim()){
+        result.push(line.trim());line=token.trimStart();
+      }else line=next;
+    }
+    if(line.trim())result.push(line.trim());
+    return result;
+  }
+  lines=wrap(font);
+  while(lines.length>2&&font>10){font-=.5;lines=wrap(font);}
+  words.replaceChildren();
+  words.setAttribute('font-size',String(font));
+  const step=lines.length>2?10:14;
+  const first=lines.length>2?272:274;
+  lines.forEach((part,i)=>{
+    const t=document.createElementNS('http://www.w3.org/2000/svg','tspan');
+    t.setAttribute('x','155');t.setAttribute('y',String(first+i*step));t.textContent=part;words.appendChild(t);
+  });
+  return thought;
+}
 function speak(){
   clearTimeout(nextTimer);
   if(document.hidden)return;
-  const thought=nextThought();
-  const lines=[];let line='';
-  words.setAttribute('font-size','12.6');
-  words.replaceChildren();
-  const measure=document.createElementNS('http://www.w3.org/2000/svg','tspan');
-  measure.setAttribute('x','155');measure.setAttribute('y','276');
-  words.appendChild(measure);
-  for(const word of thought.split(' ')){
-    const next=line?line+' '+word:word;
-    measure.textContent=next;
-    if(measure.getComputedTextLength()>225&&line){lines.push(line);line=word;}else line=next;
-  }
-  if(line)lines.push(line);
-  words.replaceChildren();
-  const fontSize=lines.length>2?10.5:12.6;
-  words.setAttribute('font-size',String(fontSize));
-  lines.forEach((part,i)=>{const t=document.createElementNS('http://www.w3.org/2000/svg','tspan');t.setAttribute('x','155');t.setAttribute('y',String(274+i*(lines.length>2?10:14)));t.textContent=part;words.appendChild(t);});
-  // Only announce manually requested replies to assistive technology.
+  current=nextThought();
+  const thought=renderThought(current);
   bubble.setAttribute('data-visible','true');
   clearTimeout(hideTimer);
   hideTimer=setTimeout(()=>bubble.setAttribute('data-visible','false'),5000);
@@ -348,6 +553,14 @@ function speak(){
   return thought;
 }
 function manualSpeak(){const thought=speak();if(thought)reply.textContent='Echo: '+thought;}
+function updateEchoLanguage(){
+  const th=document.documentElement.lang==='th';
+  bird.setAttribute('aria-label',th?'Echo นกแก้ว AI แตะเพื่อฟังคำพูด':'Echo, the AI parrot. Click for a little thought.');
+  if(current)renderThought(current);
+}
+document.getElementById('en').addEventListener('click',updateEchoLanguage);
+document.getElementById('th').addEventListener('click',updateEchoLanguage);
+updateEchoLanguage();
 function pauseEcho(){
   clearTimeout(nextTimer);clearTimeout(hideTimer);
   bubble.setAttribute('data-visible','false');
