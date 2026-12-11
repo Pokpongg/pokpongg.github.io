@@ -366,6 +366,8 @@ const tracks=[{"title":"Midnight in the Mountains","tempo":69.33333333333333,"ki
 let selected=Math.floor(Math.random()*tracks.length),bag=[];
 let ctx,master,music,fire,reverbImpulse,noise,emberSounds=[],clock=null,playing=false,wanted=true,epoch=0;
 let suspension=Promise.resolve(),hearthStarted=false;
+let output,pageVisible=true,leavingLink=false,linkTimer=0,fadeTimer=0;
+const canPlay=()=>wanted&&pageVisible&&!document.hidden;
 let current=null,fireNext=0;
 const CROSSFADE=5;
 const sources=new Set(),buses=new Set();
@@ -384,16 +386,16 @@ function track(src,bus){
 }
 function init(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Audio unavailable');
-  ctx=new AC();master=ctx.createGain();master.gain.value=0;
+  ctx=new AC();master=ctx.createGain();master.gain.value=Number(vol.value)/100*1.15;output=ctx.createGain();output.gain.value=0;
   ctx.addEventListener('statechange',()=>{
     if(playing&&ctx.state!=='running'){
       playing=false;clearInterval(clock);clock=null;sync();
-      if(wanted&&!document.hidden)hint();
-    }else if(!playing&&wanted&&!document.hidden&&ctx.state==='running'&&!suspending){
+      if(canPlay())hint();
+    }else if(!playing&&canPlay()&&ctx.state==='running'&&!suspending&&!fadeTimer){
       activate(epoch);
     }
   });
-  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=4;lim.attack.value=.008;lim.release.value=.22;master.connect(lim).connect(ctx.destination);
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=4;lim.attack.value=.008;lim.release.value=.22;master.connect(lim).connect(output).connect(ctx.destination);
   music=ctx.createGain();music.gain.value=1.40;music.connect(master);fire=ctx.createGain();fire.gain.value=1.14;fire.connect(master);
   reverbImpulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.1),ctx.sampleRate);
   for(let c=0;c<2;c++){const a=reverbImpulse.getChannelData(c);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3.2)}
@@ -556,27 +558,51 @@ function sync(){
   picker.setAttribute('aria-label',th?'เลือกเพลงบรรเลง':'Choose a soundtrack');shuffle.setAttribute('aria-label',th?'สุ่มเพลง':'Shuffle soundtrack');shuffle.title=th?'สุ่มเพลง':'Shuffle';
   picker.value=String(selected);if(nowPlaying)nowPlaying.textContent=tracks[selected].title;symbol.textContent=playing?'Ⅱ':'▶';
 }
-function gain(){if(ctx&&master)master.gain.setTargetAtTime(playing?Number(vol.value)/100*1.15:0,ctx.currentTime,.07)}
+function gain(){
+  if(ctx&&master)master.gain.setTargetAtTime(Number(vol.value)/100*1.15,ctx.currentTime,.07);
+}
+function fadeOutput(target,seconds=.035){
+  if(!ctx||!output)return;
+  const g=output.gain,t=ctx.currentTime;
+  if(typeof g.cancelAndHoldAtTime==='function'){try{g.cancelAndHoldAtTime(t);}catch(e){const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}}
+  else{const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);}
+  g.linearRampToValueAtTime(target,t+seconds);
+}
+function cancelFade(){clearTimeout(fadeTimer);fadeTimer=0;}
+function restoreLink(){clearTimeout(linkTimer);linkTimer=0;leavingLink=false;if(playing&&canPlay())fadeOutput(1,.065);}
+function exitingLink(e){
+  const a=e.target?.closest?.('a[href]');
+  if(!a||a.hasAttribute('download')||(a.target&&a.target.toLowerCase()!=='_self')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return false;
+  const u=new URL(a.href,location.href);
+  return ['http:','https:','file:'].includes(u.protocol)&&!(u.origin===location.origin&&u.pathname===location.pathname&&u.search===location.search);
+}
+function prepareLink(e){
+  if(!playing||!canPlay()||!exitingLink(e))return;
+  leavingLink=true;fadeOutput(0,.025);
+  clearTimeout(linkTimer);linkTimer=setTimeout(restoreLink,650);
+}
+
 function hint(){status.textContent=document.documentElement.lang==='th'?'แตะที่หน้าเว็บเพื่อเปิดเสียง':'Tap anywhere to enable sound.'}
 function activate(token){
-  if(!wanted||token!==epoch||playing||document.hidden||!ctx||ctx.state!=='running')return;
+  if(!canPlay()||token!==epoch||playing||!ctx||ctx.state!=='running'||suspending||fadeTimer)return;
   playing=true;const t=ctx.currentTime+.07;
   if(!current)current=makeBus(selected,t,.45);
   if(!hearthStarted){fireNext=t;hearth();hearthStarted=true;}
-  gain();schedule();clock=setInterval(schedule,90);status.textContent='';sync();
+  gain();fadeOutput(leavingLink?0:1,.10);schedule();clock=setInterval(schedule,90);status.textContent='';sync();
 }
 function start(){
-  if(!wanted||playing||document.hidden)return;
+  if(!canPlay()||playing)return;
+  cancelFade();
   const token=epoch;
   try{
     if(!ctx)init();
     if(ctx.state==='running'&&!suspending){activate(token);return}
     hint();
-    const resume=()=>{if(wanted&&token===epoch&&!document.hidden)return ctx.resume();};
+    const resume=()=>{if(canPlay()&&token===epoch)return ctx.resume();};
     // Call resume in the gesture handler unless a previous suspend is still settling.
     const pending=suspending?suspension.then(resume):resume();
     Promise.resolve(pending).then(()=>{
-      if(token!==epoch&&(!wanted||document.hidden)&&ctx.state==='running')stop(false);
+      if(token!==epoch&&!canPlay()&&ctx.state==='running'&&!fadeTimer&&!suspending)stop(false);
       else activate(token);
     }).catch(()=>{if(wanted&&token===epoch&&!playing)hint()});
   }
@@ -584,13 +610,27 @@ function start(){
 }
 let suspending=false;
 function stop(manual=true){
-  if(manual){wanted=false;status.textContent=''}epoch++;playing=false;clearInterval(clock);clock=null;
-  gain();
+  if(manual){wanted=false;status.textContent='';}
+  epoch++;playing=false;clearInterval(clock);clock=null;
+  clearTimeout(linkTimer);linkTimer=0;leavingLink=false;
+  cancelFade();
   if(ctx&&ctx.state==='running'){
-    suspending=true;
-    suspension=ctx.suspend().catch(()=>{
-      status.textContent=document.documentElement.lang==='th'?'พักเสียงไม่ได้':'Unable to pause audio.';
-    }).then(()=>{suspending=false;});
+    fadeOutput(0,.025);
+    if(!suspending){
+      // Never suspend the render clock until the output ramp has reached zero.
+      // If the browser freezes the page first, leave its audio lifecycle alone.
+      const deadline=ctx.currentTime+.025,token=epoch;
+      const finish=()=>{
+        fadeTimer=0;
+        if(token!==epoch||playing||ctx.state!=='running')return;
+        if(ctx.currentTime<deadline){fadeTimer=setTimeout(finish,30);return;}
+        suspending=true;
+        suspension=ctx.suspend().catch(()=>{
+          status.textContent=document.documentElement.lang==='th'?'พักเสียงไม่ได้':'Unable to pause audio.';
+        }).finally(()=>{suspending=false;if(canPlay())start();});
+      };
+      fadeTimer=setTimeout(finish,50);
+    }
   }
   sync();
 }
@@ -598,12 +638,16 @@ play.addEventListener('click',()=>{if(playing)stop();else{wanted=true;start()}})
 vol.addEventListener('input',gain);
 picker.addEventListener('change',()=>{selectTrack(Number(picker.value),true);if(wanted&&!playing)start();schedule()});
 shuffle.addEventListener('click',()=>{selectTrack(randomNext());if(wanted&&!playing)start();schedule()});
-function unlock(e){if(!wanted||playing||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
+function unlock(e){if(!canPlay()||playing||exitingLink(e)||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
+// Begin a very short output fade on link press, but never cancel native navigation.
+document.addEventListener('pointerdown',prepareLink,true);
+document.addEventListener('pointercancel',restoreLink,true);
+document.addEventListener('click',prepareLink,true);
 document.addEventListener('pointerup',unlock,true);document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false);else if(wanted)start()});
-window.addEventListener('pagehide',()=>stop(false));window.addEventListener('pageshow',()=>{if(wanted)start()});sync();start();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing||!fadeTimer&&!suspending)stop(false);}else if(canPlay())start()});
+window.addEventListener('pagehide',()=>{pageVisible=false;if(playing||!fadeTimer&&!suspending)stop(false);});window.addEventListener('pageshow',()=>{pageVisible=true;if(canPlay())start();});sync();start();
 })();
 </script>
 <script>
