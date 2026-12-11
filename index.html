@@ -1080,7 +1080,7 @@ syncEcho();
     body=interpolate(body,[15,-19,58,.88,.83,-5,-45,angle],sit);
     body=interpolate(body,[4,-24,3,1.01,.69,-32,-32,angle],stand);
     body=interpolate(body,[4,-2,-4,1.08,.70,-35,1,angle-24*roll],sprawl);
-    body=interpolate(body,[5,-12,16,.86,1.03,-20,-21,angle],loaf);
+    body=interpolate(body,[5,-3,-2,1.06,.76,-27,-7-4*clamp(w),angle],loaf);
     body=interpolate(body,[2,-4,1,1.16,.69,-36,0,angle+5],longNap);
     const [cx,cy,rot,sx,sy,headX,headY,headA]=body;
     const rad=rot*Math.PI/180;
@@ -1112,6 +1112,7 @@ syncEcho();
     tail=interpolate(tail,[tailRoot[0],tailRoot[1],42,8,44,13,37,21,10,16],sit*.75);
     tail=interpolate(tail,[tailRoot[0],tailRoot[1],51,-17,51,-26,45,-44,53,-48],stand*.65);
     tail=interpolate(tail,[tailRoot[0],tailRoot[1],54,-6,47,9,36,20,11,14],sprawl);
+    tail=interpolate(tail,[tailRoot[0],tailRoot[1],49,1+2*flick,41,8,29,13,9,10],loaf);
     tail=interpolate(tail,[tailRoot[0],tailRoot[1],55,0,51,9,42,17,22,15],longNap);
     for(const id of ['cat-tail-outline','cat-tail'])setPath(id,'M# #Q# # # #Q# # # #',tail);
     // Stripes follow the actual tail curve, including all new poses.
@@ -1134,8 +1135,8 @@ syncEcho();
     hind=interpolate(hind,[35,15],stand);hindFar=interpolate(hindFar,[16,8],stand);
     far=interpolate(far,[-49,9],sprawl);near=interpolate(near,[-38,16],sprawl);
     hind=interpolate(hind,[44,16],sprawl);hindFar=interpolate(hindFar,[34,9],sprawl);
-    far=interpolate(far,[-15,5],loaf);near=interpolate(near,[-5,8],loaf);
-    hind=interpolate(hind,[24,5],loaf);hindFar=interpolate(hindFar,[27,2],loaf);
+    far=interpolate(far,[-17,4],loaf);near=interpolate(near,[-12,6],loaf);
+    hind=interpolate(hind,[23,5],loaf);hindFar=interpolate(hindFar,[25,3],loaf);
     far=interpolate(far,[-43,8],longNap);near=interpolate(near,[-53,14],longNap);
     hind=interpolate(hind,[48,14],longNap);hindFar=interpolate(hindFar,[37,8],longNap);
     // Opposite fore/hind pairs step together; front paws alternate kneading.
@@ -1165,8 +1166,11 @@ syncEcho();
     $('cat-paw-lines').setAttribute('transform','translate('+f(near[0])+' '+f(near[1])+')');
     $('cat-hind-toes').setAttribute('transform','translate('+f(hind[0])+' '+f(hind[1])+')');
     $('cat-near-leg').setAttribute('stroke-width',f(mix(7,9,extend)));
-    // Let the body/tail hide the tucked rear paw in a sleeping loaf.
-    $('cat-hind-near').setAttribute('opacity',f(mix(.62,1,clamp(Math.max(z,sit,stand,sprawl,longNap)))*(1-.7*loaf)));
+    // Hide all four paws gradually as the cat settles into a compact loaf.
+    const tucked=1-smooth(loaf);
+    $('cat-legs').setAttribute('opacity',f(tucked));
+    $('cat-front-leg').setAttribute('opacity',f(tucked));
+    $('cat-hind-near').setAttribute('opacity',f(mix(.62,1,clamp(Math.max(z,sit,stand,sprawl,longNap)))*tucked));
   }
   const scene=document.querySelector('.cabin-scene');
   let current=null,started=0,sceneVisible=scene?.dataset.sceneVisible==='true',pageVisible=true,pausedAt=null,pausedTotal=0,restDue=0,restRemaining=10000;
