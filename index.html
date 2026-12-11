@@ -366,7 +366,6 @@ const tracks=[{"title":"Midnight in the Mountains","tempo":69.33333333333333,"ki
 let selected=Math.floor(Math.random()*tracks.length),bag=[];
 let ctx,master,music,fire,reverbImpulse,noise,emberSounds=[],clock=null,playing=false,wanted=true,epoch=0;
 let suspension=Promise.resolve(),hearthStarted=false;
-let navigationPending=false,pendingStart=null;
 let current=null,fireNext=0;
 const CROSSFADE=5;
 const sources=new Set(),buses=new Set();
@@ -557,102 +556,54 @@ function sync(){
   picker.setAttribute('aria-label',th?'เลือกเพลงบรรเลง':'Choose a soundtrack');shuffle.setAttribute('aria-label',th?'สุ่มเพลง':'Shuffle soundtrack');shuffle.title=th?'สุ่มเพลง':'Shuffle';
   picker.value=String(selected);if(nowPlaying)nowPlaying.textContent=tracks[selected].title;symbol.textContent=playing?'Ⅱ':'▶';
 }
-// Smooth gain changes before suspending: never freeze a nonzero waveform.
-function setMaster(target,constant=.07){
-  if(!ctx||!master)return;
-  const g=master.gain,t=ctx.currentTime;
-  if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
-  else{const value=g.value;g.cancelScheduledValues(t);g.setValueAtTime(value,t);}
-  g.setTargetAtTime(target,t,constant);
-}
-function muteNow(){
-  if(!ctx||!master)return;
-  const g=master.gain,t=ctx.currentTime;
-  g.cancelScheduledValues(t);g.setValueAtTime(0,t);
-}
-function gain(){setMaster(playing?Number(vol.value)/100*1.15:0)}
+function gain(){if(ctx&&master)master.gain.setTargetAtTime(playing?Number(vol.value)/100*1.15:0,ctx.currentTime,.07)}
 function hint(){status.textContent=document.documentElement.lang==='th'?'แตะที่หน้าเว็บเพื่อเปิดเสียง':'Tap anywhere to enable sound.'}
 function activate(token){
-  if(!wanted||token!==epoch||playing||navigationPending||document.hidden||!ctx||ctx.state!=='running')return;
+  if(!wanted||token!==epoch||playing||document.hidden||!ctx||ctx.state!=='running')return;
   playing=true;const t=ctx.currentTime+.07;
   if(!current)current=makeBus(selected,t,.45);
   if(!hearthStarted){fireNext=t;hearth();hearthStarted=true;}
   gain();schedule();clock=setInterval(schedule,90);status.textContent='';sync();
 }
 function start(){
-  if(!wanted||playing||navigationPending||document.hidden)return;
+  if(!wanted||playing||document.hidden)return;
   const token=epoch;
   try{
     if(!ctx)init();
     if(ctx.state==='running'&&!suspending){activate(token);return}
-    if(pendingStart&&pendingStart.token===token)return;
     hint();
-    const request={token};pendingStart=request;
-    const resume=()=>{if(wanted&&token===epoch&&!navigationPending&&!document.hidden)return ctx.resume();};
-    // Resume directly inside the user gesture, unless a fade/suspend is pending.
+    const resume=()=>{if(wanted&&token===epoch&&!document.hidden)return ctx.resume();};
+    // Call resume in the gesture handler unless a previous suspend is still settling.
     const pending=suspending?suspension.then(resume):resume();
     Promise.resolve(pending).then(()=>{
-      if(token!==epoch&&(!wanted||navigationPending||document.hidden)&&ctx.state==='running')stop(false,true);
+      if(token!==epoch&&(!wanted||document.hidden)&&ctx.state==='running')stop(false);
       else activate(token);
-    }).catch(()=>{if(wanted&&token===epoch&&!playing)hint()})
-      .finally(()=>{if(pendingStart===request)pendingStart=null;});
+    }).catch(()=>{if(wanted&&token===epoch&&!playing)hint()});
   }
-  catch(e){pendingStart=null;if(wanted&&token===epoch){status.textContent=document.documentElement.lang==='th'?'เปิดเสียงบนอุปกรณ์นี้ไม่ได้':'Audio is unavailable on this device.';sync()}}
+  catch(e){if(wanted&&token===epoch){status.textContent=document.documentElement.lang==='th'?'เปิดเสียงบนอุปกรณ์นี้ไม่ได้':'Audio is unavailable on this device.';sync()}}
 }
-let suspending=false,suspendTimer=null,finishSuspend=null;
-const FADE_OUT_MS=120;
-function stop(manual=true,immediate=false){
+let suspending=false;
+function stop(manual=true){
   if(manual){wanted=false;status.textContent=''}epoch++;playing=false;clearInterval(clock);clock=null;
-  if(immediate)muteNow();else setMaster(0,.015);
+  gain();
   if(ctx&&ctx.state==='running'){
-    if(!suspending){
-      suspending=true;
-      suspension=new Promise(resolve=>{
-        finishSuspend=()=>{
-          clearTimeout(suspendTimer);suspendTimer=null;finishSuspend=null;
-          muteNow();
-          Promise.resolve().then(()=>ctx.suspend()).catch(()=>{
-            status.textContent=document.documentElement.lang==='th'?'พักเสียงไม่ได้':'Unable to pause audio.';
-          }).finally(()=>{suspending=false;resolve();});
-        };
-        if(immediate)finishSuspend();else suspendTimer=setTimeout(finishSuspend,FADE_OUT_MS);
-      });
-    }else if(immediate&&finishSuspend)finishSuspend();
+    suspending=true;
+    suspension=ctx.suspend().catch(()=>{
+      status.textContent=document.documentElement.lang==='th'?'พักเสียงไม่ได้':'Unable to pause audio.';
+    }).then(()=>{suspending=false;});
   }
   sync();
-  return suspension;
 }
 play.addEventListener('click',()=>{if(playing)stop();else{wanted=true;start()}});
 vol.addEventListener('input',gain);
 picker.addEventListener('change',()=>{selectTrack(Number(picker.value),true);if(wanted&&!playing)start();schedule()});
 shuffle.addEventListener('click',()=>{selectTrack(randomNext());if(wanted&&!playing)start();schedule()});
-function unlock(e){
-  if(navigationPending||!wanted||playing||e.target?.closest?.('a,button,select,input,textarea,[role="button"]'))return;
-  if(e.type==='keydown'&&(e.repeat||!['Enter',' '].includes(e.key)))return;
-  start();
-}
-document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
-document.addEventListener('click',e=>{
-  if(navigationPending||!e.isTrusted||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-  const link=e.target?.closest?.('a[href]');
-  if(!link||link.hasAttribute('download')||(link.target&&link.target.toLowerCase()!=='_self'))return;
-  const url=new URL(link.href,location.href);
-  if(!['http:','https:','file:'].includes(url.protocol))return;
-  if(url.origin===location.origin&&url.pathname===location.pathname&&url.search===location.search)return;
-  // No synthetic click or audio unlock on a navigation gesture.
-  if(!playing&&(!ctx||ctx.state!=='running'))return;
-  e.preventDefault();navigationPending=true;
-  Promise.race([stop(false),new Promise(resolve=>setTimeout(resolve,200))]).then(()=>{
-    muteNow();
-    try{location.assign(url.href)}catch(e){navigationPending=false;if(wanted)start();}
-    // Some links download or open in an external handler without unloading.
-    setTimeout(()=>{if(navigationPending&&!document.hidden){navigationPending=false;if(wanted)start();}},1500);
-  });
-});
+function unlock(e){if(!wanted||playing||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
+document.addEventListener('pointerup',unlock,true);document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false);else if(wanted)start()});
-window.addEventListener('pagehide',()=>stop(false,true));window.addEventListener('pageshow',()=>{navigationPending=false;if(wanted)start()});sync();start();
+window.addEventListener('pagehide',()=>stop(false));window.addEventListener('pageshow',()=>{if(wanted)start()});sync();start();
 })();
 </script>
 <script>
