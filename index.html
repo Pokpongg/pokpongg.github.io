@@ -846,6 +846,10 @@ function makeBag(length,last,random=Math.random){
   return bag;
 }
 let previous=-1, bag=[], greeted=false, hideTimer=0, nextTimer=0, current=null;
+// The shared scene observer publishes its first intersection after layout.
+// Do not consume the welcome message before the cabin is actually visible.
+let sceneVisible=!('IntersectionObserver' in window),pageVisible=true,echoActive=false;
+const canSpeak=()=>sceneVisible&&pageVisible&&!document.hidden;
 function nextThought(){
   if(!greeted){greeted=true;return welcome;}
   if(!bag.length)bag=makeBag(thoughts.length,previous);
@@ -891,35 +895,42 @@ function renderThought(pair){
   return thought;
 }
 function speak(){
-  clearTimeout(nextTimer);
-  if(document.hidden)return;
+  clearTimeout(nextTimer);clearTimeout(hideTimer);
+  nextTimer=0;hideTimer=0;
+  if(!canSpeak()){pauseEcho();return;}
   current=nextThought();
   const thought=renderThought(current);
   bubble.setAttribute('data-visible','true');
-  clearTimeout(hideTimer);
-  hideTimer=setTimeout(()=>bubble.setAttribute('data-visible','false'),5000);
-  nextTimer=setTimeout(speak,10000);
+  hideTimer=setTimeout(()=>{hideTimer=0;bubble.setAttribute('data-visible','false');},5000);
+  nextTimer=setTimeout(()=>{nextTimer=0;speak();},10000);
   return thought;
 }
 function manualSpeak(){const thought=speak();if(thought)reply.textContent='Echo: '+thought;}
 function updateEchoLanguage(){
   const th=document.documentElement.lang==='th';
   bird.setAttribute('aria-label',th?'Echo นกแก้ว AI แตะเพื่อฟังคำพูด':'Echo, the AI parrot. Click for a little thought.');
-  if(current)renderThought(current);
+  if(current&&canSpeak()&&bubble.getAttribute('data-visible')==='true')renderThought(current);
 }
 document.getElementById('en').addEventListener('click',updateEchoLanguage);
 document.getElementById('th').addEventListener('click',updateEchoLanguage);
 updateEchoLanguage();
 function pauseEcho(){
   clearTimeout(nextTimer);clearTimeout(hideTimer);
+  nextTimer=0;hideTimer=0;
+  echoActive=false;
   bubble.setAttribute('data-visible','false');
+}
+function syncEcho(){
+  if(!canSpeak()){if(echoActive||nextTimer||hideTimer)pauseEcho();return;}
+  if(!echoActive){echoActive=true;speak();}
 }
 bird.addEventListener('click',manualSpeak);
 bird.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)manualSpeak();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseEcho();else speak();});
-window.addEventListener('pagehide',pauseEcho);
-window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)speak();});
-if(!document.hidden)speak();
+document.addEventListener('scenevisibilitychange',e=>{sceneVisible=e.detail;syncEcho();});
+document.addEventListener('visibilitychange',syncEcho);
+window.addEventListener('pagehide',()=>{pageVisible=false;syncEcho();});
+window.addEventListener('pageshow',()=>{pageVisible=true;syncEcho();});
+syncEcho();
 })();
 </script>
 
