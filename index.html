@@ -339,6 +339,7 @@ const tracks=[{"title":"Midnight in the Mountains","tempo":69.33333333333333,"ki
 let selected=Math.floor(Math.random()*tracks.length),bag=[];
 let ctx,master,music,fire,reverbImpulse,noise,emberSounds=[],clock=null,playing=false,wanted=true,epoch=0;
 let suspension=Promise.resolve(),hearthStarted=false;
+let navigationEpoch=0,replayingNavigation=false;
 let current=null,fireNext=0;
 const CROSSFADE=5;
 const sources=new Set(),buses=new Set();
@@ -571,8 +572,25 @@ play.addEventListener('click',()=>{if(playing)stop();else{wanted=true;start()}})
 vol.addEventListener('input',gain);
 picker.addEventListener('change',()=>{selectTrack(Number(picker.value),true);if(wanted&&!playing)start();schedule()});
 shuffle.addEventListener('click',()=>{selectTrack(randomNext());if(wanted&&!playing)start();schedule()});
-function unlock(e){if(!wanted||playing||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
+function unlock(e){if(replayingNavigation||!wanted||playing||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
 document.addEventListener('pointerup',unlock,true);document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
+document.addEventListener('click',e=>{
+  if(!e.isTrusted||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const link=e.target.closest('a[href]');
+  if(!link||link.hasAttribute('download')||(link.target&&link.target.toLowerCase()!=='_self'))return;
+  const url=new URL(link.href,location.href);
+  if(!['http:','https:','file:'].includes(url.protocol))return;
+  if(url.origin===location.origin&&url.pathname===location.pathname&&url.search===location.search)return;
+  const token=++navigationEpoch;
+  if(!playing||!ctx)return;
+  e.preventDefault();
+  stop(false);
+  Promise.race([suspension,new Promise(resolve=>setTimeout(resolve,300))]).then(()=>{
+    if(token!==navigationEpoch||document.hidden)return;
+    replayingNavigation=true;
+    try{link.click()}finally{replayingNavigation=false;}
+  });
+});
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false);else if(wanted)start()});
