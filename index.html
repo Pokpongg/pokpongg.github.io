@@ -1080,7 +1080,7 @@ syncEcho();
     body=interpolate(body,[15,-19,58,.88,.83,-5,-45,angle],sit);
     body=interpolate(body,[4,-24,3,1.01,.69,-32,-32,angle],stand);
     body=interpolate(body,[4,-2,-4,1.08,.70,-35,1,angle-24*roll],sprawl);
-    body=interpolate(body,[5,-3,-2,1.06,.76,-27,-7-4*clamp(w),angle],loaf);
+    body=interpolate(body,[5,-4,-2,1.03,.79,-25,-8-4*clamp(w),angle-1],loaf);
     body=interpolate(body,[2,-4,1,1.16,.69,-36,0,angle+5],longNap);
     const [cx,cy,rot,sx,sy,headX,headY,headA]=body;
     const rad=rot*Math.PI/180;
@@ -1135,7 +1135,7 @@ syncEcho();
     hind=interpolate(hind,[35,15],stand);hindFar=interpolate(hindFar,[16,8],stand);
     far=interpolate(far,[-49,9],sprawl);near=interpolate(near,[-38,16],sprawl);
     hind=interpolate(hind,[44,16],sprawl);hindFar=interpolate(hindFar,[34,9],sprawl);
-    far=interpolate(far,[-17,4],loaf);near=interpolate(near,[-12,6],loaf);
+    far=interpolate(far,[-29,8],loaf);near=interpolate(near,[-15,10],loaf);
     hind=interpolate(hind,[23,5],loaf);hindFar=interpolate(hindFar,[25,3],loaf);
     far=interpolate(far,[-43,8],longNap);near=interpolate(near,[-53,14],longNap);
     hind=interpolate(hind,[48,14],longNap);hindFar=interpolate(hindFar,[37,8],longNap);
@@ -1145,14 +1145,14 @@ syncEcho();
     hind[0]+=6*kick-3*step;hind[1]-=3*Math.abs(kick)+4*Math.max(0,step);
     hindFar[0]+=-4*kick+3*step;hindFar[1]-=2*Math.abs(kick)+4*Math.max(0,-step);
     near=interpolate(near,[headX-5,headY+5],groom);
-    function limb(id,root,end,bend){
-      const mid=[mix(root[0],end[0],.48)+bend,mix(root[1],end[1],.56)+2];
+    function limb(id,root,end,bend,fold=0){
+      const mid=[mix(root[0],end[0],.48)+bend-5*fold,mix(root[1],end[1],.56)+2+3*fold];
       leg(id,[...root,...mid,mix(mid[0],end[0],.7),mix(mid[1],end[1],.7),...end]);
     }
     limb('cat-hind-far-leg',anchor(22,-4),hindFar,4);
     limb('cat-hind-leg',anchor(28,-3),hind,6);
-    limb('cat-far-leg',anchor(-14,1),far,-3);
-    limb('cat-near-leg',anchor(-9,2),near,-3);
+    limb('cat-far-leg',anchor(-14,1),far,-3,loaf);
+    limb('cat-near-leg',anchor(-9,2),near,-3,loaf);
     const extend=clamp(Math.max(z,groom,sit,stand,sprawl,longNap));
     function paw(id,point,rx,ry){
       const node=$(id);
@@ -1160,16 +1160,18 @@ syncEcho();
       node.setAttribute('rx',f(rx));node.setAttribute('ry',f(ry));
     }
     paw('cat-far-paw',far,5.8,3.5);
-    paw('cat-near-paw',near,mix(7.2,6.5,extend),mix(4.5,4,extend));
+    paw('cat-near-paw',near,mix(mix(7.2,6.5,extend),6.8,loaf),mix(mix(4.5,4,extend),3.6,loaf));
     paw('cat-hind-far-paw',hindFar,5.5,3.4);
     paw('cat-hind-near-paw',hind,6.8,4);
     $('cat-paw-lines').setAttribute('transform','translate('+f(near[0])+' '+f(near[1])+')');
     $('cat-hind-toes').setAttribute('transform','translate('+f(hind[0])+' '+f(hind[1])+')');
     $('cat-near-leg').setAttribute('stroke-width',f(mix(7,9,extend)));
-    // Hide all four paws gradually as the cat settles into a compact loaf.
+    // Keep the folded front paws visible while tucking both rear paws away.
     const tucked=1-smooth(loaf);
-    $('cat-legs').setAttribute('opacity',f(tucked));
-    $('cat-front-leg').setAttribute('opacity',f(tucked));
+    $('cat-legs').setAttribute('opacity',1);
+    for(const id of ['cat-hind-far-leg','cat-hind-far-paw'])$(id).setAttribute('opacity',f(tucked));
+    for(const id of ['cat-far-leg','cat-far-paw'])$(id).setAttribute('opacity',1);
+    $('cat-front-leg').setAttribute('opacity',1);
     $('cat-hind-near').setAttribute('opacity',f(mix(.62,1,clamp(Math.max(z,sit,stand,sprawl,longNap)))*tucked));
   }
   const scene=document.querySelector('.cabin-scene');
