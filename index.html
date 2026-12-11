@@ -328,15 +328,32 @@ html[lang=th] .roles [lang=en],html[lang=th] .radio-copy small[lang=en]{font-fam
 (()=>{
   const scene=document.querySelector('.cabin-scene');
   if(!scene)return;
-  if(!('IntersectionObserver' in window))return;
-  const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      const visible=entry.isIntersecting;
-      scene.classList.toggle('is-paused',!visible);
-      document.dispatchEvent(new CustomEvent('scenevisibilitychange',{detail:visible}));
-    }
-  });
-  observer.observe(scene);
+  // Durable snapshot: consumers can read visibility even before/after the first event.
+  let last=null;
+  function publish(visible){
+    scene.dataset.sceneVisible=String(visible);
+    scene.classList.toggle('is-paused',!visible);
+    if(visible===last)return;
+    last=visible;
+    document.dispatchEvent(new CustomEvent('scenevisibilitychange',{detail:visible}));
+  }
+  function measure(){
+    const r=scene.getBoundingClientRect();
+    publish(r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<window.innerHeight&&r.left<window.innerWidth);
+  }
+  measure();
+  window.addEventListener('pageshow',measure);
+  if('IntersectionObserver' in window){
+    const observer=new window.IntersectionObserver(entries=>{
+      for(const entry of entries)publish(entry.isIntersecting&&entry.intersectionRect.width>0&&entry.intersectionRect.height>0);
+    });
+    observer.observe(scene);
+  }else{
+    let queued=false;
+    function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;measure();});}
+    window.addEventListener('scroll',queue,{passive:true});
+    window.addEventListener('resize',queue,{passive:true});
+  }
 })();
 </script><script>
 
@@ -855,10 +872,11 @@ function makeBag(length,last,random=Math.random){
   if(bag.length>1&&bag[bag.length-1]===last){const j=Math.floor(random()*(bag.length-1));[bag[j],bag[bag.length-1]]=[bag[bag.length-1],bag[j]];}
   return bag;
 }
-let previous=-1, bag=[], greeted=false, hideTimer=0, nextTimer=0, current=null;
-// The shared scene observer publishes its first intersection after layout.
-// Do not consume the welcome message before the cabin is actually visible.
-let sceneVisible=!('IntersectionObserver' in window),pageVisible=true,echoActive=false;
+let previous=-1,bag=[],greeted=false,current=null;
+const scene=document.querySelector('.cabin-scene');
+let sceneVisible=scene?.dataset.sceneVisible==='true',pageVisible=true;
+let phase='new',remaining=0,due=0,phaseTimer=0,renderedLanguage=null;
+const SPEAK_MS=5000,REST_MS=5000;
 const canSpeak=()=>sceneVisible&&pageVisible&&!document.hidden;
 function nextThought(){
   if(!greeted){greeted=true;return welcome;}
@@ -885,7 +903,10 @@ function renderThought(pair){
     for(const token of tokens){
       const next=line+token;
       measure.textContent=next;
-      if(measure.getComputedTextLength()>225&&line.trim()){
+      let width;
+      try{width=measure.getComputedTextLength();}catch(e){width=NaN;}
+      if(!Number.isFinite(width)||width<=0)width=Array.from(next).length*size*.59;
+      if(width>225&&line.trim()){
         result.push(line.trim());line=token.trimStart();
       }else line=next;
     }
@@ -904,42 +925,69 @@ function renderThought(pair){
   });
   return thought;
 }
+function setBubble(show){bubble.setAttribute('data-visible',String(show));}
+function cancelPhase(){clearTimeout(phaseTimer);phaseTimer=0;}
+function drawThought(){
+  if(!current)return;
+  const lang=document.documentElement.lang==='th'?'th':'en';
+  try{renderThought(current);}
+  catch(e){
+    words.replaceChildren();
+    const t=document.createElementNS('http://www.w3.org/2000/svg','tspan');
+    t.setAttribute('x','155');t.setAttribute('y','274');
+    t.textContent=current[lang];words.appendChild(t);
+  }
+  renderedLanguage=lang;
+}
+function arm(){
+  if(!canSpeak()||phaseTimer||phase==='new')return;
+  due=performance.now()+remaining;
+  phaseTimer=setTimeout(()=>{
+    phaseTimer=0;remaining=0;
+    if(!canSpeak())return;
+    if(phase==='speaking'){
+      phase='resting';remaining=REST_MS;setBubble(false);arm();
+    }else speak();
+  },remaining);
+}
 function speak(){
-  clearTimeout(nextTimer);clearTimeout(hideTimer);
-  nextTimer=0;hideTimer=0;
-  if(!canSpeak()){pauseEcho();return;}
+  if(!canSpeak())return;
+  cancelPhase();
   current=nextThought();
-  const thought=renderThought(current);
-  bubble.setAttribute('data-visible','true');
-  hideTimer=setTimeout(()=>{hideTimer=0;bubble.setAttribute('data-visible','false');},5000);
-  nextTimer=setTimeout(()=>{nextTimer=0;speak();},10000);
-  return thought;
+  phase='speaking';remaining=SPEAK_MS;
+  // Arm before rendering so a transient SVG failure cannot strand the cycle.
+  arm();drawThought();setBubble(true);
+  return current[document.documentElement.lang==='th'?'th':'en'];
 }
 function manualSpeak(){const thought=speak();if(thought)reply.textContent='Echo: '+thought;}
 function updateEchoLanguage(){
   const th=document.documentElement.lang==='th';
   bird.setAttribute('aria-label',th?'Echo นกแก้ว AI แตะเพื่อฟังคำพูด':'Echo, the AI parrot. Click for a little thought.');
-  if(current&&canSpeak()&&bubble.getAttribute('data-visible')==='true')renderThought(current);
+  if(current&&canSpeak()&&phase==='speaking')drawThought();
 }
 document.getElementById('en').addEventListener('click',updateEchoLanguage);
 document.getElementById('th').addEventListener('click',updateEchoLanguage);
 updateEchoLanguage();
 function pauseEcho(){
-  clearTimeout(nextTimer);clearTimeout(hideTimer);
-  nextTimer=0;hideTimer=0;
-  echoActive=false;
-  bubble.setAttribute('data-visible','false');
+  if(phaseTimer){remaining=Math.max(0,due-performance.now());cancelPhase();}
+  setBubble(false);
 }
 function syncEcho(){
-  if(!canSpeak()){if(echoActive||nextTimer||hideTimer)pauseEcho();return;}
-  if(!echoActive){echoActive=true;speak();}
+  if(!canSpeak()){pauseEcho();return;}
+  if(phaseTimer)return;
+  if(phase==='new'){speak();return;}
+  if(phase==='speaking'){
+    if(renderedLanguage!==(document.documentElement.lang==='th'?'th':'en'))drawThought();
+    setBubble(true);
+  }else setBubble(false);
+  arm();
 }
 bird.addEventListener('click',manualSpeak);
 bird.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)manualSpeak();}});
 document.addEventListener('scenevisibilitychange',e=>{sceneVisible=e.detail;syncEcho();});
-document.addEventListener('visibilitychange',syncEcho);
+document.addEventListener('visibilitychange',()=>{sceneVisible=scene?.dataset.sceneVisible==='true';syncEcho();});
 window.addEventListener('pagehide',()=>{pageVisible=false;syncEcho();});
-window.addEventListener('pageshow',()=>{pageVisible=true;syncEcho();});
+window.addEventListener('pageshow',()=>{pageVisible=true;sceneVisible=scene?.dataset.sceneVisible==='true';syncEcho();});
 syncEcho();
 })();
 </script>
@@ -965,7 +1013,7 @@ syncEcho();
     'long-side-nap':['stretched-nap','side-nap'],
     'wake-and-sniff':['loaf-rest','half-sit']
   };
-  let currentRest=0,restBag=[],targetRest=0;
+  let currentRest=Math.floor(Math.random()*restingPoses.length),restBag=[],targetRest=currentRest;
   function chooseRest(action){
     if(!restBag.length)restBag=restingPoses.map((_,i)=>i).filter(i=>i!==currentRest);
     const available=restBag.filter(i=>i!==currentRest);
@@ -1125,12 +1173,13 @@ syncEcho();
     // Let the body/tail hide the tucked rear paw in a sleeping loaf.
     $('cat-hind-near').setAttribute('opacity',f(mix(.62,1,clamp(Math.max(z,sit,stand,sprawl,longNap)))*(1-.7*loaf)));
   }
-  let current=null,started=0,sceneVisible=true,pageVisible=true,pausedAt=0,pausedTotal=0,restDue=0,restRemaining=10000;
-  const REST_MS=10000;
+  const scene=document.querySelector('.cabin-scene');
+  let current=null,started=0,sceneVisible=scene?.dataset.sceneVisible==='true',pageVisible=true,pausedAt=null,pausedTotal=0,restDue=0,restRemaining=10000;
+  const REST_MS=10000,LONG_AWAY_MS=5000;
   const canAnimate=()=>sceneVisible&&pageVisible&&!document.hidden&&!motion.matches;
   function reset(){
-    clearTimeout(timer);cancelAnimationFrame(raf);if(active)currentRest=targetRest;active=false;current=null;raf=0;timer=0;pausedAt=0;restRemaining=REST_MS;
-    draw(restingPoses[currentRest].pose,performance.now(),0);
+    clearTimeout(timer);cancelAnimationFrame(raf);if(active)currentRest=targetRest;active=false;current=null;raf=0;timer=0;pausedAt=null;restRemaining=REST_MS;
+    if(sceneVisible&&pageVisible&&!document.hidden)draw(restingPoses[currentRest].pose,performance.now(),0);
   }
   function tick(now){
     if(!canAnimate()){raf=0;return;}
@@ -1162,14 +1211,21 @@ syncEcho();
     if(motion.matches){reset();return;}
     const now=performance.now();
     if(!canAnimate()){
-      if(!pausedAt){
-        pausedAt=now||.001;
+      if(pausedAt===null){
+        pausedAt=now;
         if(timer)restRemaining=Math.max(0,restDue-now);
       }
       clearTimeout(timer);timer=0;cancelAnimationFrame(raf);raf=0;
       return;
     }
-    if(pausedAt){const elapsed=now-pausedAt;if(active)started+=elapsed;pausedTotal+=elapsed;pausedAt=0;}
+    if(pausedAt!==null){
+      const elapsed=now-pausedAt;
+      if(elapsed>=LONG_AWAY_MS){
+        currentRest=chooseRest();targetRest=currentRest;active=false;current=null;restRemaining=REST_MS;
+        draw(restingPoses[currentRest].pose,now-pausedTotal-elapsed,0);
+      }else if(active)started+=elapsed;
+      pausedTotal+=elapsed;pausedAt=null;
+    }
     if(!active&&!timer)schedule(restRemaining);
     if(!raf)raf=requestAnimationFrame(tick);
   }
@@ -1180,10 +1236,10 @@ syncEcho();
   cat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)stretch();}});
   for(const id of ['en','th'])document.getElementById(id)?.addEventListener('click',updateCatLabel);
   updateCatLabel();
-  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('visibilitychange',()=>{sceneVisible=scene?.dataset.sceneVisible==='true';sync();});
   document.addEventListener('scenevisibilitychange',e=>{sceneVisible=e.detail;sync();});
   window.addEventListener('pagehide',()=>{pageVisible=false;sync();});
-  window.addEventListener('pageshow',()=>{pageVisible=true;sync();});
+  window.addEventListener('pageshow',()=>{pageVisible=true;sceneVisible=scene?.dataset.sceneVisible==='true';sync();});
   if(motion.addEventListener)motion.addEventListener('change',sync);else if(motion.addListener)motion.addListener(sync);
   sync();
 })();
