@@ -591,7 +591,7 @@ function prepareLink(e){
 function hint(){status.textContent=document.documentElement.lang==='th'?'แตะที่หน้าเว็บเพื่อเปิดเสียง':'Tap anywhere to enable sound.'}
 function activate(token){
   if(!canPlay()||token!==epoch||playing||!ctx||ctx.state!=='running'||suspending||fadeTimer)return;
-  playing=true;const t=ctx.currentTime+.07;
+  endHold();playing=true;const t=ctx.currentTime+.07;
   if(!current)current=makeBus(selected,t,.45);
   if(!hearthStarted){fireNext=t;hearth();hearthStarted=true;}
   gain();fadeOutput(leavingLink?0:1,.10);schedule();clock=setInterval(schedule,90);status.textContent='';sync();
@@ -622,7 +622,7 @@ function start(){
 let suspending=false;
 function stop(manual=true){
   if(manual){wanted=false;status.textContent='';}
-  epoch++;playing=false;clearInterval(clock);clock=null;
+  endHold();epoch++;playing=false;clearInterval(clock);clock=null;
   clearTimeout(linkTimer);linkTimer=0;leavingLink=false;
   cancelFade();
   if(ctx&&ctx.state==='running'){
@@ -649,7 +649,8 @@ play.addEventListener('click',()=>{if(playing)stop();else{wanted=true;start()}})
 vol.addEventListener('input',gain);
 picker.addEventListener('change',()=>{selectTrack(Number(picker.value),true);if(wanted&&!playing)start();schedule()});
 shuffle.addEventListener('click',()=>{selectTrack(randomNext());if(wanted&&!playing)start();schedule()});
-function unlock(e){if(!canPlay()||playing||exitingLink(e)||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target))return;start()}
+function skipUnlock(e){return exitingLink(e)||play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target)}
+function unlock(e){if(canPlay()&&!playing&&!skipUnlock(e))start()}
 // Begin a very short output fade on link press, but never cancel native navigation.
 document.addEventListener('pointerdown',prepareLink,true);
 document.addEventListener('pointercancel',restoreLink,true);
@@ -657,10 +658,21 @@ document.addEventListener('click',prepareLink,true);
 document.addEventListener('pointerup',unlock,true);document.addEventListener('touchend',unlock,{capture:true,passive:true});document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
 // Best-effort audio unlock during scrolling; keep trusted tap handlers unthrottled.
 // A quick swipe can finish within a second. Give each phase its own attempt.
-let moved=false,scrolled=false,scrollIdle;
-function resetSwipe(){moved=false;scrolled=false;}
+let moved=false,scrolled=false,scrollIdle,holdTimer,holdEpoch,holdAttempts=0;
+function endHold(){
+  clearTimeout(holdTimer);
+  holdTimer=0;
+  moved=false;
+}
+// Bound retries because blocked AudioContext.resume() promises can remain pending.
+function retryHold(){
+  holdTimer=0;
+  if(!moved||holdEpoch!==epoch||!canPlay()||playing)return;
+  start();
+  if(++holdAttempts<5&&!playing)holdTimer=setTimeout(retryHold,Math.min(2000,300*2**holdAttempts));
+}
 function scrollUnlock(e){
-  if(e.type==='touchstart')resetSwipe();
+  if(e.type==='touchstart'){endHold();scrolled=false;}
   if(!canPlay()||playing)return;
   if(e.type==='scroll'){
     clearTimeout(scrollIdle);
@@ -671,13 +683,17 @@ function scrollUnlock(e){
     return;
   }
   if(e.type==='touchmove'){
-    if(moved)return;
+    if(moved||e.touches.length!==1||skipUnlock(e))return;
     moved=true;
+    holdEpoch=epoch;
+    holdAttempts=0;
+    holdTimer=setTimeout(retryHold,300);
   }
   unlock(e);
 }
 document.addEventListener('touchstart',scrollUnlock,{capture:true,passive:true});
 document.addEventListener('touchmove',scrollUnlock,{capture:true,passive:true});
+for(const type of ['touchend','touchcancel'])document.addEventListener(type,endHold,{capture:true,passive:true});
 window.addEventListener('scroll',scrollUnlock,{passive:true});
 window.addEventListener('focus',()=>{if(canPlay()&&!playing)start();});
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
