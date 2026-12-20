@@ -655,6 +655,19 @@ document.addEventListener('pointerdown',prepareLink,true);
 document.addEventListener('pointercancel',restoreLink,true);
 document.addEventListener('click',prepareLink,true);
 document.addEventListener('pointerup',unlock,true);document.addEventListener('touchend',unlock,{capture:true,passive:true});document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
+// Best-effort audio unlock during scrolling; keep trusted tap handlers unthrottled.
+let lastScrollUnlock=-Infinity;
+function scrollUnlock(e){
+  if(!canPlay()||playing)return;
+  if(e.type!=='scroll'&&(play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target)||exitingLink(e)))return;
+  const now=performance.now();
+  if(e.type!=='touchstart'&&now-lastScrollUnlock<1000)return;
+  lastScrollUnlock=now;
+  start();
+}
+document.addEventListener('touchstart',scrollUnlock,{capture:true,passive:true});
+document.addEventListener('touchmove',scrollUnlock,{capture:true,passive:true});
+window.addEventListener('scroll',scrollUnlock,{passive:true});
 window.addEventListener('focus',()=>{if(canPlay()&&!playing)start();});
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
