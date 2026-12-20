@@ -601,7 +601,12 @@ function start(){
   cancelFade();
   const token=epoch;
   try{
-    if(!ctx)init();
+    if(!ctx){
+      // Prefer media playback routing where the browser supports Audio Session.
+      // This does not bypass the browser's autoplay permission.
+      try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+      init();
+    }
     if(ctx.state==='running'&&!suspending){activate(token);return}
     hint();
     const resume=()=>{if(canPlay()&&token===epoch)return ctx.resume();};
@@ -649,7 +654,8 @@ function unlock(e){if(!canPlay()||playing||exitingLink(e)||play.contains(e.targe
 document.addEventListener('pointerdown',prepareLink,true);
 document.addEventListener('pointercancel',restoreLink,true);
 document.addEventListener('click',prepareLink,true);
-document.addEventListener('pointerup',unlock,true);document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
+document.addEventListener('pointerup',unlock,true);document.addEventListener('touchend',unlock,{capture:true,passive:true});document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
+window.addEventListener('focus',()=>{if(canPlay()&&!playing)start();});
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing||!fadeTimer&&!suspending)stop(false);}else if(canPlay())start()});
