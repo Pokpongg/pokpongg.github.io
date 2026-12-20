@@ -656,14 +656,25 @@ document.addEventListener('pointercancel',restoreLink,true);
 document.addEventListener('click',prepareLink,true);
 document.addEventListener('pointerup',unlock,true);document.addEventListener('touchend',unlock,{capture:true,passive:true});document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
 // Best-effort audio unlock during scrolling; keep trusted tap handlers unthrottled.
-let lastScrollUnlock=-Infinity;
+// A quick swipe can finish within a second. Give each phase its own attempt.
+let moved=false,scrolled=false,scrollIdle;
+function resetSwipe(){moved=false;scrolled=false;}
 function scrollUnlock(e){
+  if(e.type==='touchstart')resetSwipe();
   if(!canPlay()||playing)return;
-  if(e.type!=='scroll'&&(play.contains(e.target)||picker.contains(e.target)||shuffle.contains(e.target)||exitingLink(e)))return;
-  const now=performance.now();
-  if(e.type!=='touchstart'&&now-lastScrollUnlock<1000)return;
-  lastScrollUnlock=now;
-  start();
+  if(e.type==='scroll'){
+    clearTimeout(scrollIdle);
+    scrollIdle=setTimeout(()=>{scrolled=false;},250);
+    if(scrolled)return;
+    scrolled=true;
+    start();
+    return;
+  }
+  if(e.type==='touchmove'){
+    if(moved)return;
+    moved=true;
+  }
+  unlock(e);
 }
 document.addEventListener('touchstart',scrollUnlock,{capture:true,passive:true});
 document.addEventListener('touchmove',scrollUnlock,{capture:true,passive:true});
