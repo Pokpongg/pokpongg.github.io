@@ -159,8 +159,62 @@ html[lang=th] .roles [lang=en],html[lang=th] .radio-copy small[lang=en]{font-fam
   .controls .control{padding-inline:7px}
 }
 </style>
+<style>
+/* Cinematic entrance — a quiet, warm welcome before the cabin. */
+#pp-entrance{display:none}
+html.pp-entrance-pending,html.pp-entrance-entering,
+html.pp-entrance-pending body,html.pp-entrance-entering body{overflow:hidden;overscroll-behavior:none}
+html.pp-entrance-pending #pp-entrance,html.pp-entrance-entering #pp-entrance{
+  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;
+  overscroll-behavior:contain;isolation:isolate;text-align:center;
+  padding:32px 24px;padding: max(32px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+  color:#f5e5c9;background:radial-gradient(ellipse at 50% 51%,#553629 0%,#30221d 37%,#1d1716 78%);
+}
+#pp-entrance::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 85%,#d9954022,transparent 55%),radial-gradient(ellipse at 50% 50%,transparent 30%,#100c0b66 100%)}
+.pp-entrance-inner{width:min(100%,500px);margin:auto;padding:28px 0}
+#pp-entrance [data-lang]{display:none}
+html[lang=en] #pp-entrance [data-lang=en],html[lang=th] #pp-entrance [data-lang=th]{display:inline}
+#pp-entrance .pp-welcome{font:italic 17px/1.5 Georgia,Tahoma,serif;color:#d9b887;margin:0 0 18px}
+#pp-entrance h1{font:500 clamp(42px,9vw,76px)/1.15 Georgia,serif;letter-spacing:-.045em;margin:0 0 32px;color:#f5e5c9}
+html[lang=th] #pp-entrance h1{font:500 clamp(34px,7vw,56px)/1.3 Tahoma,sans-serif;letter-spacing:-.04em}
+html[lang=th] #pp-entrance .pp-welcome{font:400 16px/1.5 Tahoma,sans-serif}
+#pp-enter{max-width:100%;min-height:56px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:15px 25px;border:1px solid #d0a16a;border-radius:6px;background:#a36f3d20;color:#ffe7bd;font:500 17px/1.5 Georgia,Tahoma,serif;box-shadow:0 0 35px #c7893525;touch-action:manipulation;transition:background .18s,box-shadow .18s}
+#pp-enter:hover,#pp-enter:active{background:#a36f3d44;box-shadow:0 0 36px #d79b4d49}
+#pp-entrance button:focus-visible{outline:2px solid #f2cd97;outline-offset:5px}
+#pp-entrance .pp-entrance-note{font:13px/1.6 system-ui,Tahoma,sans-serif;margin:17px 0 24px;color:#c7b399}
+#pp-entrance .pp-entrance-languages{display:flex;align-items:center;justify-content:center;gap:7px;color:#9e8064;font:13px system-ui,Tahoma,sans-serif}
+#pp-entrance .pp-entrance-languages button{min-width:44px;min-height:44px;padding:8px 10px;border:0;background:none;color:#c7b399;touch-action:manipulation}
+#pp-entrance .pp-entrance-languages button[aria-pressed=true]{color:#f5d3a0;text-decoration:underline;text-underline-offset:5px}
+html.pp-entrance-pending .hero-grid,html.pp-entrance-complete .hero-grid{animation:none}
+html.pp-entrance-entering #pp-entrance{animation:pp-entrance-out 1.2s cubic-bezier(.2,.6,.25,1) both;pointer-events:none}
+html.pp-entrance-entering .pp-entrance-inner{animation:pp-entrance-title-out .72s ease-out both}
+html.pp-entrance-entering #pp-entrance::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#f2d19c 0%,#c9985d 42%,#7b482a 100%);animation:pp-entrance-light 1.2s ease-in-out both}
+html.pp-entrance-entering .hero-grid{transform-origin:50% 30%;animation:pp-entrance-reveal 1.2s cubic-bezier(.22,.7,.2,1) both}
+@keyframes pp-entrance-out{0%,18%{opacity:1}100%{opacity:0}}
+@keyframes pp-entrance-title-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.07) translateY(-8px)}}
+@keyframes pp-entrance-light{0%{opacity:0}32%{opacity:.58}100%{opacity:0}}
+@keyframes pp-entrance-reveal{0%{opacity:.55;transform:scale(1.045) translateY(8px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#pp-entrance,#pp-entrance::after,#pp-entrance .pp-entrance-inner,html.pp-entrance-entering .hero-grid{animation:none!important;transition:none!important}}
+</style>
+<script>
+try{
+  document.documentElement.lang=localStorage.getItem('pp-cabin-lang')==='th'?'th':'en';
+}catch(e){}
+if(!location.hash||location.hash==='#'||location.hash==='#top')document.documentElement.classList.add('pp-entrance-pending');
+</script>
 </head>
 <body>
+<section id="pp-entrance" role="dialog" aria-modal="true" aria-labelledby="pp-entrance-heading">
+  <div class="pp-entrance-inner">
+    <p class="pp-welcome"><span data-lang="en">Welcome to my little world.</span><span data-lang="th">ยินดีต้อนรับสู่โลกใบเล็ก ๆ ของเรา</span></p>
+    <h1 id="pp-entrance-heading"><span data-lang="en">Hi, I'm Pp' :D</span><span data-lang="th">สวัสดี เรา ปป. :D</span></h1>
+    <button id="pp-enter" type="button"><span data-lang="en">Let's get to know each other</span><span data-lang="th">มาทำความรู้จักกัน</span><span aria-hidden="true">→</span></button>
+    <p class="pp-entrance-note"><span data-lang="en">♫ Music starts when you enter.</span><span data-lang="th">♫ เพลงจะเริ่มเมื่อเข้าสู่หน้าเว็บ</span></p>
+    <div class="pp-entrance-languages">
+      <button id="pp-entrance-en" lang="en" type="button" aria-pressed="true">EN</button><span aria-hidden="true">/</span><button id="pp-entrance-th" lang="th" type="button" aria-pressed="false">ไทย</button>
+    </div>
+  </div>
+</section>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><nav aria-label="Main navigation" class="shell nav"><a aria-label="Home" class="brand" href="#top"><span data-lang="en" class="brand-word">Pp<span>'</span></span><span data-lang="th" class="brand-word" hidden>ปป<span>.</span></span></a><div class="navlinks"><a href="#about"><span data-lang="en">About</span><span data-lang="th" hidden="">เกี่ยวกับเรา</span></a><a href="#background"><span data-lang="en">Background</span><span data-lang="th" hidden="">ประสบการณ์</span></a><a href="#research"><span data-lang="en">Research</span><span data-lang="th" hidden="">งานวิจัย</span></a><a href="#tools"><span data-lang="en">Tools</span><span data-lang="th" hidden="">เครื่องมือ</span></a><a href="#pages"><span data-lang="en">Web projects</span><span data-lang="th" hidden="">เว็บที่สร้าง</span></a></div><div aria-label="Preferences" class="controls"><a class="control top-control" href="#"><span data-lang="en">Top ↑</span><span data-lang="th" hidden="">บนสุด ↑</span></a><button aria-pressed="true" class="control" id="en" lang="en">EN</button><button aria-pressed="false" class="control" id="th" lang="th">ไทย</button><button aria-label="Toggle dark mode" aria-pressed="false" class="control" id="theme">◐</button></div></nav></header>
 <main id="main"><section class="hero" id="top"><div class="shell hero-grid"><div class="hero-copy"><div class="hero-heading"><h1><span data-lang="en">Hi, I'm Pp' :D</span><span data-lang="th" hidden="">สวัสดี เรา ปป. :D</span></h1><p class="name"><span data-lang="en">Tapanat Paiboonsin</span><span data-lang="th" hidden="">ฐปนรรถ ไพบูลย์สิน</span></p><p class="roles"><span lang="en">Economist · Developer · Explorer · Creator</span></p></div><div class="hero-bio"><p class="intro"><span data-lang="en">Exploring economics, mathematics, data science, and creative coding — with a curiosity for photography, music, philosophy, and the art of living.</span><span data-lang="th" hidden="">เราชอบเศรษฐศาสตร์ คณิตศาสตร์ Data Science และการเขียนโค้ด นอกเหนือจากนั้นก็สนใจการถ่ายภาพ ดนตรี ปรัชญา และเรื่องราวต่าง ๆ ของชีวิต</span></p><div class="actions"><div class="action-row"><a class="btn primary" href="#research"><span data-lang="en">Explore research ↓</span><span data-lang="th" hidden="">ดูงานวิจัย ↓</span></a><a class="btn cv-pending" data-lang="en" href="./Tapanat_Paiboonsin_CV_EN.pdf" rel="noopener" aria-label="Open English CV (PDF)">CV ↗</a><a class="btn cv-pending" data-lang="th" hidden="" href="./Tapanat_Paiboonsin_CV_TH.pdf" rel="noopener" aria-label="เปิด CV ภาษาไทย (PDF)">CV ↗</a></div><div class="action-row"><a class="btn" href="https://github.com/Pokpongg">GitHub ↗</a><a class="btn" href="https://www.linkedin.com/in/tapanat-paiboonsin-8492901a7/">LinkedIn ↗</a><a class="btn" data-lang="en" href="https://www.pier.or.th/en/members/tapanat-paiboonsin/">PIER ↗</a><a class="btn" data-lang="th" hidden="" href="https://www.pier.or.th/members/tapanat-paiboonsin/">PIER ↗</a></div></div></div><div class="cabin-radio" role="group" aria-label="Cabin soundtrack"><button id="cabin-play" type="button" class="record-play" aria-label="Play cabin soundtrack" aria-pressed="false"><span id="record-symbol">▶</span></button><div class="radio-copy"><strong id="cabin-now-playing" lang="en" aria-live="polite">Cabin Soundtrack</strong><small><span data-lang="en">Cabin Soundtrack and Fireplace ASMR</span><span data-lang="th" hidden>เพลงบรรเลงและเสียงเตาผิง</span></small></div><div class="radio-track-controls"><select id="cabin-track" aria-label="Choose a soundtrack" lang="en"><option value="0">Midnight in the Mountains</option><option value="1">Snowfall Serenade</option><option value="2">Letters by the Fireplace</option><option value="3">The Art of Living</option><option value="4">Until Tomorrow</option><option value="5">Nothing to prove, nowhere to be.</option></select><button id="cabin-shuffle" type="button" aria-label="Shuffle soundtrack" title="Shuffle"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c1.7 0 3.1-1.4 4.5-3.7M14 9.6C15.3 7.4 16.6 6 18 6h3m-4-4 4 4-4 4"/></svg></button></div><input class="radio-volume" id="cabin-volume" type="range" min="0" max="100" value="100" aria-label="Sound volume"><p id="cabin-status" class="radio-status" aria-live="polite"></p></div></div><figure class="cabin-scene"><svg aria-label="A wooden mountain cabin on a snowy Christmas night, with a lit fireplace, an upright piano and acoustic guitar, hot cocoa, open books, Echo the interactive AI parrot, and a sleeping orange cat" class="cabin-art" role="group" viewbox="0 0 640 493" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -333,6 +387,50 @@ html[lang=th] .roles [lang=en],html[lang=th] .radio-copy small[lang=en]{font-fam
 <footer class="shell footer"><div><p class="quote"><span data-lang="en">Stay curious. Keep building.</span><span data-lang="th" hidden="">อย่าหยุดสงสัย อย่าหยุดลองทำอะไรใหม่ ๆ</span></p><small>© 2026 Tapanat Paiboonsin · Pp</small></div><div class="footer-links"><a href="https://github.com/Pokpongg">GitHub ↗</a><a href="https://www.linkedin.com/in/tapanat-paiboonsin-8492901a7/">LinkedIn ↗</a><a data-lang="en" href="https://www.pier.or.th/en/members/tapanat-paiboonsin/">PIER ↗</a><a data-lang="th" hidden="" href="https://www.pier.or.th/members/tapanat-paiboonsin/">PIER ↗</a><a href="#top">↑ <span data-lang="en">Top</span><span data-lang="th" hidden="">ด้านบน</span></a></div></footer>
 <script>
 (()=>{const root=document.documentElement;const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};const en=document.getElementById('en'),th=document.getElementById('th'),theme=document.getElementById('theme');function language(l){l=l==='th'?'th':'en';root.lang=l;document.querySelectorAll('[data-lang]').forEach(el=>el.hidden=el.dataset.lang!==l);en.setAttribute('aria-pressed',String(l==='en'));th.setAttribute('aria-pressed',String(l==='th'));document.title=l==='th'?'Pp · ฐปนรรถ ไพบูลย์สิน':'Pp · Tapanat Paiboonsin';theme.setAttribute('aria-label',l==='th'?'สลับธีมสว่างและมืด':'Toggle dark mode');store('pp-cabin-lang',l)}function setTheme(t){root.dataset.theme=t;theme.setAttribute('aria-pressed',String(t==='dark'));theme.textContent=t==='dark'?'☀':'☾';store('pp-cabin-theme',t)}en.addEventListener('click',()=>language('en'));th.addEventListener('click',()=>language('th'));theme.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));language(read('pp-cabin-lang')||'en');setTheme(root.dataset.theme==='dark'?'dark':'light')})();
+</script>
+<script>
+(()=>{
+  const root=document.documentElement,gate=document.getElementById('pp-entrance'),button=document.getElementById('pp-enter');
+  if(!root.classList.contains('pp-entrance-pending'))return;
+  const background=[...document.querySelectorAll('body > .skip,body > header,body > main,body > footer')];
+  for(const el of background)el.inert=true;
+  const en=document.getElementById('pp-entrance-en'),th=document.getElementById('pp-entrance-th');
+  function syncLanguage(){
+    en.setAttribute('aria-pressed',String(root.lang==='en'));
+    th.setAttribute('aria-pressed',String(root.lang==='th'));
+  }
+  for(const [control,lang] of [[en,'en'],[th,'th']]){
+    control.addEventListener('click',()=>{document.getElementById(lang).click();syncLanguage();});
+  }
+  const focusable=[button,en,th];
+  gate.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const i=focusable.indexOf(document.activeElement);
+    if(i<0||(!e.shiftKey&&i===focusable.length-1)||(e.shiftKey&&i===0)){
+      e.preventDefault();focusable[e.shiftKey?focusable.length-1:0].focus();
+    }
+  });
+  syncLanguage();
+  button.focus({preventScroll:true});
+  let entered=false;
+  button.addEventListener('click',()=>{
+    if(entered)return;
+    entered=true;
+    root.classList.replace('pp-entrance-pending','pp-entrance-entering');
+    // Dispatch synchronously inside the real click so Web Audio can resume on iOS.
+    document.dispatchEvent(new Event('pp-entrance-start'));
+    const finish=()=>{
+      root.classList.add('pp-entrance-complete');
+      root.classList.remove('pp-entrance-entering');
+      for(const el of background)el.inert=false;
+      const heading=document.querySelector('.hero h1');
+      if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+    };
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+    button.disabled=true;en.disabled=true;th.disabled=true;
+    window.setTimeout(finish,1200);
+  });
+})();
 </script><script>
 
 (()=>{
@@ -377,7 +475,7 @@ let selected=Math.floor(Math.random()*tracks.length),bag=[];
 let ctx,master,music,fire,reverbImpulse,noise,emberSounds=[],clock=null,playing=false,wanted=true,epoch=0;
 let suspension=Promise.resolve(),hearthStarted=false;
 let output,pageVisible=true,leavingLink=false,linkTimer=0,fadeTimer=0;
-const canPlay=()=>wanted&&pageVisible&&!document.hidden;
+const canPlay=()=>wanted&&pageVisible&&!document.hidden&&!document.documentElement.classList.contains('pp-entrance-pending');
 let current=null,fireNext=0;
 const CROSSFADE=5;
 const sources=new Set(),buses=new Set();
@@ -672,6 +770,7 @@ function syncUnlock(){
     document[method](type,unlock,{capture:true,passive:true});
   }
 }
+document.addEventListener('pp-entrance-start',()=>{syncUnlock();start(true);});
 window.addEventListener('focus',()=>{if(canPlay()&&!playing)start();});
 function updateLanguage(){sync();if(wanted&&!playing&&!document.hidden&&ctx&&ctx.state!=='running')hint()}
 $('en').addEventListener('click',updateLanguage);$('th').addEventListener('click',updateLanguage);
